@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdminSession } from "@/lib/auth/require-admin-session";
+
 import { isMissingTable } from "@/lib/dashboard/content-history-types";
 import { serviceRoleClient } from "@/lib/supabase/supabase-clients";
 
@@ -24,6 +26,7 @@ function top(rows: { ref: string; views: number }[]): ViewCount[] {
  * artists. Days are UTC, as the database counts them.
  */
 export async function readContentViews(days = 30): Promise<ContentViewReport> {
+  await requireAdminSession();
   const client = serviceRoleClient();
   if (!client) return { state: "unconfigured" };
   const span = Math.min(Math.max(Math.round(days), 7), 90);

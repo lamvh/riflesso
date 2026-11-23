@@ -1,5 +1,7 @@
 "use server";
 
+import { hasAdminSession } from "@/lib/auth/require-admin-session";
+
 import { loadDashboardContent } from "@/lib/content/load-dashboard-content";
 import { forgetMediaLabels } from "@/lib/media/media-label-store";
 import { DELETE_BATCH_LIMIT, deleteObjects, r2Config } from "@/lib/media/r2-storage";
@@ -15,8 +17,7 @@ const DELETABLE = /^uploads\/[^\s]+$/;
 /**
  * Server action behind the Media screen's Delete buttons. Never throws.
  *
- * There is no sign-in yet, so this runs for anyone who can reach the
- * dashboard. It therefore re-checks every key against the content in the
+ * Signed-in editors only. It still re-checks every key against the content in the
  * database itself — drafts included — and refuses any file a record still
  * points at. The worst a stray call can do is remove a file nothing uses.
  * When the database cannot be read, nothing is deleted.
@@ -25,6 +26,9 @@ const DELETABLE = /^uploads\/[^\s]+$/;
  * Delete for files its own draft does not use either.
  */
 export async function deleteMediaObjects(keys: string[]): Promise<MediaDeleteReport> {
+  if (!(await hasAdminSession())) {
+    return { state: "error", message: "Not signed in — sign in to the dashboard again." };
+  }
   try {
     const config = r2Config();
     if (!config) return { state: "error", message: "Storage is not configured." };

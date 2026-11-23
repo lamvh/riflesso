@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdminSession } from "@/lib/auth/require-admin-session";
+
 import {
   createMediaFolder,
   readCreatedFolders,
@@ -18,13 +20,12 @@ import type {
  * picker. Labels only: none of them touch the bucket, so a file's URL never
  * changes when it is filed, tagged, or its folder or tag is renamed.
  *
- * There is no sign-in yet, so anyone who can reach the dashboard can run
- * them. The worst a stray call can do is relabel files; every input is
- * validated in the store.
+ * Signed-in editors only; every input is still validated in the store.
  */
 
 /** Every file's label plus the created (possibly empty) folders. */
 export async function listMediaLabels(): Promise<MediaLabelsReport> {
+  await requireAdminSession();
   const report = await readMediaLabels();
   if (report.state !== "ok") return report;
   const created = await readCreatedFolders();
@@ -32,19 +33,23 @@ export async function listMediaLabels(): Promise<MediaLabelsReport> {
 }
 
 export async function updateMediaLabels(keys: string[], change: MediaLabelChange): Promise<MediaLabelUpdateResult> {
+  await requireAdminSession();
   return changeMediaLabels(keys, change);
 }
 
 /** Renames a folder and its nested folders; '' removes it (files stay, unfiled). */
 export async function renameMediaFolder(from: string, to: string): Promise<MediaLabelUpdateResult> {
+  await requireAdminSession();
   return renameMediaFolderEverywhere(from, to);
 }
 
 export async function addMediaFolder(path: string): Promise<MediaLabelUpdateResult> {
+  await requireAdminSession();
   return createMediaFolder(path);
 }
 
 /** Renames (or merges) a tag on every file; `to` null deletes it everywhere. */
 export async function renameMediaTag(from: string, to: string | null): Promise<MediaLabelUpdateResult> {
+  await requireAdminSession();
   return retagMediaLibrary(from, to);
 }

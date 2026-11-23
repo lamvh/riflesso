@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdminSession } from "@/lib/auth/require-admin-session";
+
 import { pickSiteContent, type SiteContent } from "@/lib/content/site-content-types";
 import { withVisibilityDefaults } from "@/lib/content/site-visibility";
 import { serviceRoleClient } from "@/lib/supabase/supabase-clients";
@@ -19,6 +21,7 @@ import {
 const LIST_LIMIT = 100;
 
 export async function listContentRevisions(): Promise<RevisionList> {
+  await requireAdminSession();
   const client = serviceRoleClient();
   if (!client) return { state: "unconfigured" };
 
@@ -53,6 +56,7 @@ export async function listContentRevisions(): Promise<RevisionList> {
 export async function loadContentRevision(
   id: number,
 ): Promise<{ ok: true; content: SiteContent } | { ok: false; error: string }> {
+  await requireAdminSession();
   if (!Number.isInteger(id) || id <= 0) return { ok: false, error: "Unknown history entry" };
   const client = serviceRoleClient();
   if (!client) return { ok: false, error: "Supabase is not configured" };

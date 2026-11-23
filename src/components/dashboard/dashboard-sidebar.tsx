@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { signOut } from "@/lib/auth/admin-auth-actions";
 import { DEFAULT_LOGO_URL } from "@/lib/content/site-content-types";
 import { CHANGE_AREAS, plural, type ChangeArea } from "@/lib/dashboard/admin-changes";
 import {
@@ -111,6 +112,14 @@ export function DashboardSidebar() {
             <SearchMarkIcon size={15} />
           </button>
           <SaveStatusIndicator compact />
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="h-[34px] cursor-pointer rounded-[8px] border border-line bg-paper px-[10px] font-sans text-[12px] font-medium text-graphite shadow-sheet hover:text-ink"
+            >
+              Sign out
+            </button>
+          </form>
         </div>
       </div>
 
@@ -234,14 +243,18 @@ export function DashboardSidebar() {
           aria-hidden="true"
           className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-ink font-serif text-[14px] text-paper"
         >
-          DN
+          A
         </span>
-        <div className="min-w-0">
-          <p className="font-sans text-[13px] leading-none font-bold">Diego Nguyen</p>
-          <p className="mt-[5px] truncate font-sans text-[12px] leading-none text-graphite">
-            Editor, Ho Chi Minh City
-          </p>
-        </div>
+        <p className="min-w-0 flex-1 font-sans text-[13px] leading-none font-bold">Admin</p>
+        <form action={signOut}>
+          <button
+            type="submit"
+            title="Sign out"
+            className="cursor-pointer rounded-[6px] px-[8px] py-[6px] font-sans text-[12px] font-medium text-graphite transition-colors hover:bg-hover hover:text-ink"
+          >
+            Sign out
+          </button>
+        </form>
       </div>
     </aside>
   );

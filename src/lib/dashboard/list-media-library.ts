@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdminSession } from "@/lib/auth/require-admin-session";
+
 import { listObjects, r2Config } from "@/lib/media/r2-storage";
 import type { MediaLibraryReport } from "@/lib/media/media-library-types";
 
@@ -9,10 +11,10 @@ const TIMEOUT_MS = 15000;
  * Server action behind the Media screen: every object in the R2 bucket with
  * its size and public address. Read-only — it never writes or deletes.
  *
- * There is no sign-in yet, so anyone who can reach the dashboard can run it.
- * It reveals object keys and the bucket name, never credentials.
+ * Signed-in editors only. It reveals object keys and the bucket name, never credentials.
  */
 export async function listMediaLibrary(): Promise<MediaLibraryReport> {
+  await requireAdminSession();
   /* Never throws: a malformed endpoint, bad credentials or a dead bucket all
      come back as an `error` report the screen can show. */
   try {

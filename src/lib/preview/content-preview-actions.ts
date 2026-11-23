@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdminSession } from "@/lib/auth/require-admin-session";
+
 import { cookies, draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -13,13 +15,11 @@ import { PREVIEW_COOKIE, PREVIEW_MAX_AGE_S } from "./content-preview-cookie";
  * Park the dashboard's current content and switch this browser into Draft
  * Mode, so the public pages render it instead of what is live. Other visitors
  * are unaffected: the switch is a cookie on this browser only.
- *
- * There is no sign-in yet, so anyone who can reach the dashboard can do this —
- * but they only ever change what their own browser shows.
  */
 export async function startContentPreview(
   content: SiteContent,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireAdminSession();
   const client = serviceRoleClient();
   if (!client) return { ok: false, error: "Preview needs Supabase — add the keys first" };
 

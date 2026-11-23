@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdminSession } from "@/lib/auth/require-admin-session";
+
 import { loadDashboardContent } from "@/lib/content/load-dashboard-content";
 import type { LoadedSiteContent } from "@/lib/content/site-content-types";
 
@@ -12,6 +14,7 @@ import type { LoadedSiteContent } from "@/lib/content/site-content-types";
  * sign-in.
  */
 export async function fetchLatestSiteContent(): Promise<LoadedSiteContent | null> {
+  await requireAdminSession();
   const latest = await loadDashboardContent();
   return latest.source === "database" ? latest : null;
 }

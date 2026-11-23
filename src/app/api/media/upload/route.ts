@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { hasAdminSession } from "@/lib/auth/require-admin-session";
+
 import { optimizeImage } from "@/lib/media/optimize-image";
 import { KEEPABLE } from "@/lib/media/optimize-image-shared";
 import { compressionFromForm } from "@/lib/media/upload-compression";
@@ -9,8 +11,8 @@ import { mediaKey, putObject, r2Config } from "@/lib/media/r2-storage";
  * Takes a file from the dashboard, re-encodes pictures, stores the result in
  * R2 and returns the address to save on the record.
  *
- * There is no sign-in yet, so anyone who can reach this route can upload. Put
- * an auth check here before the dashboard is deployed anywhere public.
+ * Signed-in editors only: the proxy turns others away, and the handler checks
+ * the session again so a matcher change cannot open it up.
  */
 export const runtime = "nodejs";
 
@@ -35,6 +37,9 @@ const VIDEO_EXTENSIONS: Record<string, string> = {
 const megabytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
 
 export async function POST(request: Request) {
+  if (!(await hasAdminSession())) {
+    return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
   const config = r2Config();
   if (!config) {
     return NextResponse.json(

@@ -224,7 +224,8 @@ dùng đúng file này, không tự sinh config nữa.
 2. Biến không bí mật nằm ở `vars` trong `wrangler.jsonc`. Key bí mật đặt dạng
    **Secret** (không bị deploy xoá): `npx wrangler secret put` cho
    `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `R2_ACCESS_KEY_ID`,
-   `R2_SECRET_ACCESS_KEY`.
+   `R2_SECRET_ACCESS_KEY`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (và
+   `ADMIN_SESSION_SECRET` nếu dùng).
 3. Workers Builds → **Build variables**: `NEXT_PUBLIC_MEDIA_BASE_URL` (được nhúng
    vào bundle lúc build). Domain public mặc định `https://riflesso.vn` được
    hard-code ở `src/lib/seo/site-url.ts` (canonical, ảnh share, sitemap,
@@ -411,6 +412,20 @@ src/
   reset về 0 mỗi khi đổi bộ lọc. Ảnh preview bên phải bám theo index này.
 
 ## Dashboard (`/dashboard`)
+
+### Đăng nhập (`/login`)
+
+Một tài khoản duy nhất, hard-code bằng env (server-only, không prefix `NEXT_PUBLIC_`):
+
+- `ADMIN_USERNAME`, `ADMIN_PASSWORD` — chưa đặt thì không ai đăng nhập được, dashboard đóng.
+- `ADMIN_SESSION_SECRET` (tuỳ chọn) — khoá ký cookie. Không đặt thì suy ra từ
+  username + password, nên đổi password là mọi trình duyệt bị đăng xuất.
+
+`src/proxy.ts` chặn `/dashboard/*` (chuyển về `/login?next=…`) và `/api/media/*`
+(trả 401). Mỗi server action của dashboard và route upload tự kiểm tra session lần
+nữa (`requireAdminSession` / `hasAdminSession` trong `src/lib/auth/`), vì server
+action gọi được qua POST tới bất kỳ route nào. Cookie `riflesso_admin` là
+httpOnly, ký HMAC-SHA256, hết hạn sau 7 ngày. Nút **Sign out** ở cuối sidebar.
 
 Trang quản trị nội dung, dựng theo design `Dashboard.dc.html`. Bảy màn, mỗi màn
 một route, dùng chung sidebar 236px + header dính (sticky):

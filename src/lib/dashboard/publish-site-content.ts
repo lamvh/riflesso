@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdminSession } from "@/lib/auth/require-admin-session";
+
 import { revalidatePath, updateTag } from "next/cache";
 
 import { toPublishPayload } from "@/lib/content/site-content-publish-payload";
@@ -37,14 +39,14 @@ const usesHideFlags = (content: SiteContent) =>
  * Writes the dashboard's content to Supabase in one transaction, then files
  * it in the edit history with what led to it.
  *
- * There is no sign-in yet, so anyone who can reach this action can publish.
- * Put an auth check here before the dashboard is deployed anywhere public.
+ * Signed-in editors only.
  */
 export async function publishSiteContent(
   content: SiteContent,
   expectedRevision: number,
   log: SaveLog = { summary: [], restore: false },
 ): Promise<PublishResult> {
+  await requireAdminSession();
   const problem = findPublishProblem(content);
   if (problem) return { ok: false, error: problem };
   if (!Number.isInteger(expectedRevision) || expectedRevision < 0) {
