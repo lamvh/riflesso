@@ -175,6 +175,38 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
     case "block/move":
       return { ...state, blocks: swap(state.blocks, action.index, action.delta) };
 
+    case "block/addVideo":
+      return note(
+        {
+          ...state,
+          blocks: [
+            ...state.blocks,
+            {
+              id: newId(),
+              label: "Film",
+              kind: "Video",
+              /* Required by the schema, unused by a Video section. */
+              source: "Editorial",
+              on: true,
+              albumId: null,
+              image: "",
+            },
+          ],
+        },
+        "Video section added at the bottom of the page",
+      );
+
+    case "block/rename":
+      return { ...state, blocks: patchAt(state.blocks, action.index, { label: action.label }) };
+
+    case "block/remove": {
+      const block: Block = state.blocks[action.index];
+      return note(
+        { ...state, blocks: dropAt(state.blocks, action.index) },
+        `${block.label || "Video section"} removed from the homepage`,
+      );
+    }
+
     case "toast":
       return { ...state, toast: action.message, toastTone: action.tone ?? "info" };
 

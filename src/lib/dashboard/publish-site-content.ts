@@ -102,6 +102,13 @@ export async function publishSiteContent(
         error: "Someone published in the meantime — reload the dashboard to pick up their changes",
       };
     }
+    if (error.message.includes("home_sections_layout_check")) {
+      return {
+        ok: false,
+        error:
+          "Video sections need the database migration 20261123000000_add_home_video_section.sql — back up, run it, then publish again",
+      };
+    }
     return { ok: false, error: `Publish failed: ${error.message}` };
   }
 

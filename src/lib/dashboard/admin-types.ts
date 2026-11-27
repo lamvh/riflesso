@@ -70,7 +70,7 @@ export type Slide = {
   hidden: boolean;
 };
 
-export const BLOCK_KINDS = ["Scroll row", "Full-bleed", "Banner"] as const;
+export const BLOCK_KINDS = ["Scroll row", "Full-bleed", "Banner", "Video"] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number];
 
 /** A homepage section, in the order it appears down the page. */
@@ -82,7 +82,7 @@ export type Block = {
   on: boolean;
   /** The album a Full-bleed section fronts; null picks the first of its kind. */
   albumId: string | null;
-  /** The image a Banner section shows. */
+  /** The image a Banner section shows, or the mp4 / webm a Video section plays. */
   image: string;
 };
 

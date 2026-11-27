@@ -16,6 +16,7 @@ const BAND_HEIGHT: Record<Block["kind"], string> = {
   "Scroll row": "24px",
   Banner: "18px",
   "Full-bleed": "42px",
+  Video: "42px",
 };
 
 const bandCells = (kind: Block["kind"]) => (kind === "Scroll row" ? 4 : 1);

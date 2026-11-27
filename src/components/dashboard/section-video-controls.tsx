@@ -1,0 +1,136 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element */
+
+import { useState } from "react";
+
+import type { AdminAction } from "@/lib/dashboard/admin-reducer";
+import type { Block } from "@/lib/dashboard/admin-types";
+import { isVideoSrc } from "@/lib/media-src";
+import { youtubeThumbnailUrl, youtubeVideoId } from "@/lib/youtube-video";
+
+import { MediaDropZone } from "./ui/media-drop-zone";
+import { MediaLibraryButton } from "./ui/media-library-picker";
+import { UploadButton } from "./ui/upload-button";
+
+/** What a Video section accepts as a file; the upload route stores these as they arrive. */
+const VIDEO_TYPES = "video/mp4,video/webm";
+
+const ACTION =
+  "cursor-pointer font-sans text-[12px] font-medium text-graphite underline-offset-2 hover:text-ink hover:underline";
+
+const LINK_FIELD =
+  "h-[30px] min-w-0 flex-1 rounded-[6px] border border-line bg-paper px-[10px] font-sans text-[13px] text-ink outline-none placeholder:text-subtle focus:border-ink";
+
+type Props = { block: Block; index: number; dispatch: (action: AdminAction) => void };
+
+/** One setter for both sources: a stored mp4 / webm, or a YouTube link. */
+function useSetVideo({ index, dispatch }: Omit<Props, "block">) {
+  return (src: string) => {
+    if (!src || isVideoSrc(src) || youtubeVideoId(src)) {
+      dispatch({ type: "block/setImage", index, image: src });
+      return true;
+    }
+    dispatch({ type: "toast", message: "Use an mp4 / webm file or a YouTube link", tone: "error" });
+    return false;
+  };
+}
+
+/** Upload / library / YouTube link / remove, under a Video section's heading. */
+export function SectionVideoControls({ block, index, dispatch }: Props) {
+  const setVideo = useSetVideo({ index, dispatch });
+  const linked = youtubeVideoId(block.image) ? block.image : "";
+  const [link, setLink] = useState(linked);
+  /* Follow the stored value when it changes elsewhere (upload, undo, restore). */
+  const [seen, setSeen] = useState(linked);
+  if (seen !== linked) {
+    setSeen(linked);
+    setLink(linked);
+  }
+
+  const applyLink = () => {
+    const typed = link.trim();
+    if (typed === linked) return;
+    if (!typed) {
+      if (linked) setVideo("");
+      return;
+    }
+    if (!youtubeVideoId(typed)) {
+      dispatch({ type: "toast", message: "That is not a YouTube video link", tone: "error" });
+      return;
+    }
+    setVideo(typed);
+  };
+
+  return (
+    <div className="mt-[6px] flex flex-col gap-[6px]">
+      <form
+        className="flex max-w-[420px] gap-[6px]"
+        onSubmit={(event) => {
+          event.preventDefault();
+          applyLink();
+        }}
+      >
+        <input
+          type="url"
+          value={link}
+          onChange={(event) => setLink(event.target.value)}
+          onBlur={applyLink}
+          placeholder="Paste a YouTube link…"
+          aria-label={`YouTube link for ${block.label || "the video section"}`}
+          className={LINK_FIELD}
+        />
+      </form>
+      <div className="flex flex-wrap gap-x-[12px] gap-y-[4px]">
+        <UploadButton accept={VIDEO_TYPES} onUploaded={setVideo} className={ACTION}>
+          {isVideoSrc(block.image) ? "Replace video file" : "Upload video file"}
+        </UploadButton>
+        <MediaLibraryButton videos onPick={setVideo} className={ACTION}>
+          Choose from library
+        </MediaLibraryButton>
+        {block.image && (
+          <button type="button" className={ACTION} onClick={() => setVideo("")}>
+            Remove video
+          </button>
+        )}
+        <button
+          type="button"
+          className={`${ACTION} text-danger hover:text-danger`}
+          onClick={() => dispatch({ type: "block/remove", index })}
+        >
+          Delete section
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** The thumbnail at the end of the row; also takes a dropped file. */
+export function SectionVideoPreview({ block, index, dispatch }: Props) {
+  const setVideo = useSetVideo({ index, dispatch });
+  const youtubeId = youtubeVideoId(block.image);
+  const dim = block.on ? "" : "opacity-40";
+
+  return (
+    <MediaDropZone
+      label="Drop"
+      accept={VIDEO_TYPES}
+      onUploaded={([src]) => setVideo(src)}
+      className="h-[44px] w-[78px] shrink-0 overflow-hidden rounded-[4px] bg-well"
+    >
+      {youtubeId ? (
+        <img src={youtubeThumbnailUrl(youtubeId)} alt="" className={`h-full w-full object-cover ${dim}`} />
+      ) : (
+        isVideoSrc(block.image) && (
+          <video
+            src={`${block.image}#t=0.001`}
+            muted
+            playsInline
+            preload="metadata"
+            className={`h-full w-full object-cover ${dim}`}
+          />
+        )
+      )}
+    </MediaDropZone>
+  );
+}

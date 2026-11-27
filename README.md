@@ -90,10 +90,12 @@ nội dung gốc trong `src/data/*`.
     — cột `policy` (jsonb: title, updated, body markdown) cho trang `/policy`.
     Chưa chạy thì trang hiện nội dung mặc định (`src/lib/content/site-policy.ts`);
     chỉnh sửa trong Dashboard → Policy chỉ chưa được lưu khi Publish.
+14. **Backup DB**, rồi chạy `supabase/migrations/20261123000000_add_home_video_section.sql`
+    — cho phép layout `Video` ở `home_sections`. Chưa chạy thì site vẫn bình thường;
+    Publish có section Video bị từ chối kèm lời nhắn chạy migration.
 
-> **Chưa có auth.** Server action publish (và đọc History, tạo Preview) mở cho bất kỳ ai gọi được tới nó. Phải
-> thêm đăng nhập vào `src/lib/dashboard/publish-site-content.ts` + `/dashboard`
-> trước khi deploy public.
+> **Auth:** dashboard + server action + upload chỉ chạy khi đã đăng nhập — xem mục
+> Đăng nhập (`/login`) bên dưới.
 
 **Schema** (`supabase/migrations/`) là quan hệ, không phải JSON blob:
 
@@ -350,6 +352,19 @@ src/
   cho cả 3 màn hình (`hero-crop-workspace.tsx`, logic ở `lib/content/hero-crop.ts`).
   Ô thumbnail 177×110 trong dải dưới banner có crop riêng (tab **Thumbnail**),
   để trống thì theo desktop. Ảnh gốc và 4 preview nằm cạnh nhau.
+- **Video section** — Dashboard → Homepage → **Add video section** thêm một
+  section ở cuối trang (kéo để đổi vị trí). Đặt heading (để trống thì không có
+  heading), rồi chọn một trong hai nguồn (lưu chung cột `asset_id`):
+  - **Link YouTube** — dán vào ô link (Enter hoặc rời ô để lưu). Nhận
+    `watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/`, giữ mốc `t=`.
+    Trang chỉ hiện thumbnail + nút play; bấm mới nạp player `youtube-nocookie`
+    (không cookie, không script YouTube lúc tải trang) — `feature-youtube-video.tsx`,
+    parse link ở `src/lib/youtube-video.ts` (chỉ dùng video id 11 ký tự để dựng URL).
+  - **File mp4/webm trên R2** — upload (tối đa 50MB, lưu nguyên file), chọn từ
+    library, hoặc thả vào ô preview. Player trình duyệt có tiếng + controls, không
+    tự phát, chỉ tải metadata, hiện frame đầu (`feature-video.tsx`).
+
+  Chưa có nguồn thì section không hiện. Thêm được nhiều section video; **Delete section** để xoá.
 - **Policy** (`/policy`, `src/app/policy/page.tsx`) — một trang gồm Privacy,
   Cookies, Terms of use…, soạn ở Dashboard → **Policy** bằng markdown đơn giản
   (`## heading`, đoạn cách bằng dòng trống, `- list`, `**đậm**`, `*nghiêng*`,

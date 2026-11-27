@@ -2,6 +2,7 @@ import type { HeroSlide } from "@/data/home-hero-slides";
 import type { Album, AlbumKind, Block, Slide } from "@/lib/dashboard/admin-types";
 import type { MediaItem } from "@/lib/media-item";
 import { isVideoSrc } from "@/lib/media-src";
+import { youtubeStartSeconds, youtubeVideoId } from "@/lib/youtube-video";
 import type { MediaSection } from "@/lib/work-detail";
 
 import { resolveHeroCrops } from "./hero-crop";
@@ -48,7 +49,9 @@ export function albumToMediaItem(album: Album): MediaItem {
 export type HomeSectionView =
   | { layout: "rail"; key: string; heading: string; items: MediaItem[]; category?: string }
   | { layout: "feature"; key: string; heading: string; item: MediaItem; section: MediaSection }
-  | { layout: "banner"; key: string; heading: string; src: string };
+  | { layout: "banner"; key: string; heading: string; src: string }
+  | { layout: "video"; key: string; heading: string; src: string }
+  | { layout: "youtube"; key: string; heading: string; videoId: string; startSeconds: number };
 
 /** Switched-on sections, top to bottom, with the albums each one shows. */
 export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSectionView[] {
@@ -67,6 +70,16 @@ export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSection
 
     if (block.kind === "Banner") {
       return block.image ? [{ layout: "banner", key, heading: block.label, src: block.image }] : [];
+    }
+
+    /* A YouTube link or an R2 file; neither yet, and the section is left off the page. */
+    if (block.kind === "Video") {
+      const videoId = youtubeVideoId(block.image);
+      if (videoId) {
+        const startSeconds = youtubeStartSeconds(block.image);
+        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds }];
+      }
+      return isVideoSrc(block.image) ? [{ layout: "video", key, heading: block.label, src: block.image }] : [];
     }
 
     if (block.kind === "Full-bleed") {

@@ -3,7 +3,8 @@ import {
   BLOCK_KINDS,
   TERRITORIES,
 } from "@/lib/dashboard/admin-types";
-import { isPublishableSrc } from "@/lib/media-src";
+import { isPublishableSrc, isVideoSrc } from "@/lib/media-src";
+import { youtubeVideoId } from "@/lib/youtube-video";
 
 import { SEO_PAGES, withSeoDefaults } from "./site-seo";
 import { HIDEABLE_PARTS } from "./site-visibility";
@@ -113,6 +114,10 @@ export function findPublishProblem(input: unknown): string | null {
     }
     if (block.albumId !== null && !(typeof block.albumId === "string" && UUID.test(block.albumId))) {
       return `${text(block.label)}: malformed album reference`;
+    }
+    const video = block.kind === "Video" ? text(block.image) : "";
+    if (video && !isVideoSrc(video) && !youtubeVideoId(video)) {
+      return `${text(block.label) || "Video section"}: needs an mp4 / webm file or a YouTube link`;
     }
   }
 

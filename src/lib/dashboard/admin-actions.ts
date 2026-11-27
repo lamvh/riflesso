@@ -56,6 +56,10 @@ export type SiteAction =
   /** Which album a Full-bleed section fronts; null = the first of its kind. */
   | { type: "block/setAlbum"; index: number; albumId: string | null }
   | { type: "block/move"; index: number; delta: number }
+  /** Video sections are the only ones editors add, name and remove themselves. */
+  | { type: "block/addVideo" }
+  | { type: "block/rename"; index: number; label: string }
+  | { type: "block/remove"; index: number }
   /** Drag-and-drop: move one row of an ordered list to a new position. */
   | { type: "list/reorder"; list: ReorderableList; from: number; to: number }
   /** A stored file was re-uploaded: point every use of `key` at `url`. */

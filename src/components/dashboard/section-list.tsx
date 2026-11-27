@@ -12,7 +12,8 @@ import { MediaDropZone } from "./ui/media-drop-zone";
 import { MediaLibraryButton } from "./ui/media-library-picker";
 import { Panel } from "./ui/panel";
 import { SectionAlbumStrip, sectionAlbums, onHomepage } from "./section-album-strip";
-import { SelectField } from "./ui/fields";
+import { SectionVideoControls, SectionVideoPreview } from "./section-video-controls";
+import { NameInput, SelectField } from "./ui/fields";
 import { DragHandle, SortableItem, SortableList } from "./ui/sortable-list";
 import { UploadButton } from "./ui/upload-button";
 
@@ -27,6 +28,8 @@ const describe = (block: Block) => {
       return `Full-width feature from ${block.source} albums`;
     case "Scroll row":
       return `Scrolling row of ${block.source} albums`;
+    case "Video":
+      return "Video — YouTube link or mp4 / webm file";
   }
 };
 
@@ -47,9 +50,18 @@ export function SectionList({
       title="Page sections"
       description={`${live} of ${blocks.length} showing, in page order`}
       action={
-        <Link href="/dashboard/albums" className={buttonClass("ghost", "sm")}>
-          Manage albums
-        </Link>
+        <div className="flex gap-[6px]">
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "block/addVideo" })}
+            className={buttonClass("secondary", "sm")}
+          >
+            Add video section
+          </button>
+          <Link href="/dashboard/albums" className={buttonClass("ghost", "sm")}>
+            Manage albums
+          </Link>
+        </div>
       }
       bodyClassName=""
     >
@@ -76,16 +88,28 @@ export function SectionList({
             />
 
             <div className="min-w-0 flex-1">
-              <p
-                className={`truncate font-sans text-[15px] leading-[125%] font-bold tracking-[-0.3px] ${
-                  block.on ? "text-ink" : "text-graphite"
-                }`}
-              >
-                {block.label}
-              </p>
+              {block.kind === "Video" ? (
+                <div className="max-w-[320px]">
+                  <NameInput
+                    value={block.label}
+                    placeholder="Section heading (optional)"
+                    size={15}
+                    onChange={(label) => dispatch({ type: "block/rename", index, label })}
+                  />
+                </div>
+              ) : (
+                <p
+                  className={`truncate font-sans text-[15px] leading-[125%] font-bold tracking-[-0.3px] ${
+                    block.on ? "text-ink" : "text-graphite"
+                  }`}
+                >
+                  {block.label}
+                </p>
+              )}
               <p className="mt-[3px] truncate font-sans text-[13px] leading-[130%] text-graphite">
                 {block.on ? describe(block) : "Hidden from the homepage"}
                 {block.kind === "Banner" && !block.image && " · no image yet, so it is left off the page"}
+                {block.kind === "Video" && !block.image && " · no video yet, so it is left off the page"}
               </p>
               {block.kind === "Full-bleed" && (
                 <div className="mt-[8px] max-w-[320px]">
@@ -102,7 +126,7 @@ export function SectionList({
                   />
                 </div>
               )}
-              {block.kind !== "Banner" && (
+              {(block.kind === "Scroll row" || block.kind === "Full-bleed") && (
                 <SectionAlbumStrip
                   albums={sectionAlbums(block, albums)}
                   allAlbums={albums}
@@ -126,7 +150,12 @@ export function SectionList({
                   )}
                 </div>
               )}
+              {block.kind === "Video" && (
+                <SectionVideoControls key={block.id} block={block} index={index} dispatch={dispatch} />
+              )}
             </div>
+
+            {block.kind === "Video" && <SectionVideoPreview block={block} index={index} dispatch={dispatch} />}
 
             {block.kind === "Banner" ? (
               /* The banner's picture doubles as a drop target for a new one. */

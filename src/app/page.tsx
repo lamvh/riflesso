@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 
 import { FeatureAnniversary, FeatureEditorial } from "@/components/home/feature-blocks";
+import { FeatureVideo } from "@/components/home/feature-video";
+import { FeatureYoutubeVideo } from "@/components/home/feature-youtube-video";
 import { HeroBanner } from "@/components/home/hero-banner";
 import { MediaRail } from "@/components/home/media-rail";
 import { WorkDeepLink, type DeepLinkWork } from "@/components/home/work-deep-link";
@@ -103,6 +105,17 @@ export default async function HomePage() {
                       key={section.key}
                       heading={section.heading}
                       src={section.src}
+                    />
+                  );
+                case "video":
+                  return <FeatureVideo key={section.key} heading={section.heading} src={section.src} />;
+                case "youtube":
+                  return (
+                    <FeatureYoutubeVideo
+                      key={section.key}
+                      heading={section.heading}
+                      videoId={section.videoId}
+                      startSeconds={section.startSeconds}
                     />
                   );
               }
