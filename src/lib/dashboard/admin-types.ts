@@ -84,6 +84,12 @@ export type Block = {
   albumId: string | null;
   /** The image a Banner section shows, or the mp4 / webm a Video section plays. */
   image: string;
+  /**
+   * A Video section's still, shown until play is pressed. Empty or absent: the
+   * YouTube thumbnail, or the file's first frame. Optional so content saved
+   * before posters existed (drafts, history) still reads.
+   */
+  poster?: string;
 };
 
 /**

@@ -64,5 +64,12 @@ export function youtubeEmbedUrl(id: string, startSeconds = 0): string {
   return `https://www.youtube-nocookie.com/embed/${id}?${params}`;
 }
 
-/** hqdefault exists for every video (maxresdefault does not). */
+/** hqdefault (480px, letterboxed) exists for every video; small, for dashboard previews. */
 export const youtubeThumbnailUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+/**
+ * Thumbnails sharpest first, for the page itself: maxresdefault (1280px) only
+ * exists for HD uploads, sddefault (640px) for most, hqdefault for all.
+ */
+export const youtubeThumbnailUrls = (id: string) =>
+  ["maxresdefault", "sddefault", "hqdefault"].map((size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`);

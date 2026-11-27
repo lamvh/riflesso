@@ -101,6 +101,7 @@ export function toPublishPayload(content: SiteContent) {
       is_visible: block.on,
       album_id: block.albumId,
       image_url: block.image.trim(),
+      poster_url: (block.poster ?? "").trim(),
     })),
   };
 }

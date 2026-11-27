@@ -130,6 +130,7 @@ export function findPublishProblem(input: unknown): string | null {
     ...albums.flatMap((album) => album.frames as string[]),
     ...slides.map((slide) => slide.src),
     ...blocks.map((block) => block.image),
+    ...blocks.map((block) => block.poster),
   ];
   const unusable = sources.find((src) => text(src) && !isPublishableSrc(text(src)));
   if (unusable) return `Not a usable image address: "${text(unusable)}" — use /assets/… or https://…`;

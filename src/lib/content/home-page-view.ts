@@ -50,8 +50,8 @@ export type HomeSectionView =
   | { layout: "rail"; key: string; heading: string; items: MediaItem[]; category?: string }
   | { layout: "feature"; key: string; heading: string; item: MediaItem; section: MediaSection }
   | { layout: "banner"; key: string; heading: string; src: string }
-  | { layout: "video"; key: string; heading: string; src: string }
-  | { layout: "youtube"; key: string; heading: string; videoId: string; startSeconds: number };
+  | { layout: "video"; key: string; heading: string; src: string; poster: string }
+  | { layout: "youtube"; key: string; heading: string; videoId: string; startSeconds: number; poster: string };
 
 /** Switched-on sections, top to bottom, with the albums each one shows. */
 export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSectionView[] {
@@ -75,11 +75,15 @@ export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSection
     /* A YouTube link or an R2 file; neither yet, and the section is left off the page. */
     if (block.kind === "Video") {
       const videoId = youtubeVideoId(block.image);
+      /* "" when unset: the YouTube thumbnail or the file's first frame stands in. */
+      const poster = block.poster?.trim() ?? "";
       if (videoId) {
         const startSeconds = youtubeStartSeconds(block.image);
-        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds }];
+        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster }];
       }
-      return isVideoSrc(block.image) ? [{ layout: "video", key, heading: block.label, src: block.image }] : [];
+      return isVideoSrc(block.image)
+        ? [{ layout: "video", key, heading: block.label, src: block.image, poster }]
+        : [];
     }
 
     if (block.kind === "Full-bleed") {

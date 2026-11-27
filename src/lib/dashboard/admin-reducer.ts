@@ -196,6 +196,14 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
         "Video section added at the bottom of the page",
       );
 
+    case "block/setPoster": {
+      const block: Block = state.blocks[action.index];
+      return note(
+        { ...state, blocks: patchAt(state.blocks, action.index, { poster: action.poster }) },
+        `${block.label || "Video section"} ${action.poster ? "poster set" : "poster removed"}`,
+      );
+    }
+
     case "block/rename":
       return { ...state, blocks: patchAt(state.blocks, action.index, { label: action.label }) };
 

@@ -51,7 +51,10 @@ function contentReferences(content: SiteContent): [string, MediaPlace][] {
     for (const frame of album.frames) add(frame, place);
   }
   for (const slide of content.slides) add(slide.src, `Hero slide · ${slide.pub || "Untitled"}`);
-  for (const block of content.blocks) add(block.image, `Homepage section · ${block.label}`);
+  for (const block of content.blocks) {
+    add(block.image, `Homepage section · ${block.label}`);
+    add(block.poster ?? "", `Homepage section poster · ${block.label}`);
+  }
 
   return refs;
 }

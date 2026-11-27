@@ -61,6 +61,7 @@ function rewriteContent(content: SiteContent, swap: Swap): SiteContent {
     blocks: content.blocks.map((block) => ({
       ...block,
       image: swap(block.image),
+      poster: swap(block.poster ?? ""),
     })),
   };
 }

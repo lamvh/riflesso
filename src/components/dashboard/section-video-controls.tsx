@@ -39,6 +39,9 @@ function useSetVideo({ index, dispatch }: Omit<Props, "block">) {
 /** Upload / library / YouTube link / remove, under a Video section's heading. */
 export function SectionVideoControls({ block, index, dispatch }: Props) {
   const setVideo = useSetVideo({ index, dispatch });
+  const poster = block.poster ?? "";
+  /* Sharp, wide still shown on the page before the video loads. */
+  const setPoster = (src: string) => dispatch({ type: "block/setPoster", index, poster: src });
   const linked = youtubeVideoId(block.image) ? block.image : "";
   const [link, setLink] = useState(linked);
   /* Follow the stored value when it changes elsewhere (upload, undo, restore). */
@@ -93,6 +96,25 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
             Remove video
           </button>
         )}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px]">
+        <span className="font-sans text-[12px] text-subtle">Poster</span>
+        <UploadButton onUploaded={setPoster} className={ACTION}>
+          {poster ? "Replace poster" : "Upload poster"}
+        </UploadButton>
+        <MediaLibraryButton onPick={setPoster} className={ACTION}>
+          Choose from library
+        </MediaLibraryButton>
+        {poster && (
+          <button type="button" className={ACTION} onClick={() => setPoster("")}>
+            Remove poster
+          </button>
+        )}
+        <span className="font-sans text-[12px] text-subtle">
+          {poster ? "shown until play" : "none — uses the video's own thumbnail"}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-x-[12px] gap-y-[4px]">
         <button
           type="button"
           className={`${ACTION} text-danger hover:text-danger`}
@@ -118,7 +140,9 @@ export function SectionVideoPreview({ block, index, dispatch }: Props) {
       onUploaded={([src]) => setVideo(src)}
       className="h-[44px] w-[78px] shrink-0 overflow-hidden rounded-[4px] bg-well"
     >
-      {youtubeId ? (
+      {block.poster ? (
+        <img src={block.poster} alt="" className={`h-full w-full object-cover ${dim}`} />
+      ) : youtubeId ? (
         <img src={youtubeThumbnailUrl(youtubeId)} alt="" className={`h-full w-full object-cover ${dim}`} />
       ) : (
         isVideoSrc(block.image) && (

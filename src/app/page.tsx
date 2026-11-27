@@ -108,7 +108,14 @@ export default async function HomePage() {
                     />
                   );
                 case "video":
-                  return <FeatureVideo key={section.key} heading={section.heading} src={section.src} />;
+                  return (
+                    <FeatureVideo
+                      key={section.key}
+                      heading={section.heading}
+                      src={section.src}
+                      poster={section.poster}
+                    />
+                  );
                 case "youtube":
                   return (
                     <FeatureYoutubeVideo
@@ -116,6 +123,7 @@ export default async function HomePage() {
                       heading={section.heading}
                       videoId={section.videoId}
                       startSeconds={section.startSeconds}
+                      poster={section.poster}
                     />
                   );
               }

@@ -87,6 +87,18 @@ export async function publishSiteContent(
     }
   }
 
+  /* Before the poster migration the publish function drops Video posters. */
+  if (content.blocks.some((block) => block.poster?.trim())) {
+    const probe = await client.from("home_sections").select("poster_asset_id").limit(1);
+    if (probe.error) {
+      return {
+        ok: false,
+        error:
+          "Video posters need the database migration 20261127000000_add_home_video_poster.sql — back up, run it, then publish again",
+      };
+    }
+  }
+
   await bestEffort("snapshot", () => snapshotBeforeSave(client, expectedRevision));
 
   const { data, error } = await client.rpc("publish_site_content", {

@@ -364,6 +364,13 @@ src/
     library, hoặc thả vào ô preview. Player trình duyệt có tiếng + controls, không
     tự phát, chỉ tải metadata, hiện frame đầu (`feature-video.tsx`).
 
+  - **Poster** (tuỳ chọn, cho cả hai nguồn) — **Upload poster** / chọn từ library.
+    Ảnh đi qua image optimizer (srcSet đầy đủ) nên nét ở mọi màn hình; trang chỉ
+    tải ảnh này + nút play, bấm mới tải video. Không có poster: YouTube dùng
+    thumbnail nét nhất có được (maxres → sd → hq), file dùng frame đầu.
+    Lưu `home_sections.poster_asset_id` — cần migration
+    `20261127000000_add_home_video_poster.sql` (`video-poster-button.tsx`).
+
   Chưa có nguồn thì section không hiện. Thêm được nhiều section video; **Delete section** để xoá.
 - **Policy** (`/policy`, `src/app/policy/page.tsx`) — một trang gồm Privacy,
   Cookies, Terms of use…, soạn ở Dashboard → **Policy** bằng markdown đơn giản

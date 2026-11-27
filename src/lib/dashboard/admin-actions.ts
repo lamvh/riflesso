@@ -60,6 +60,8 @@ export type SiteAction =
   | { type: "block/addVideo" }
   | { type: "block/rename"; index: number; label: string }
   | { type: "block/remove"; index: number }
+  /** A Video section's poster image; "" goes back to the automatic still. */
+  | { type: "block/setPoster"; index: number; poster: string }
   /** Drag-and-drop: move one row of an ordered list to a new position. */
   | { type: "list/reorder"; list: ReorderableList; from: number; to: number }
   /** A stored file was re-uploaded: point every use of `key` at `url`. */

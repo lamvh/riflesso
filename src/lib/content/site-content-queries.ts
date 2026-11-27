@@ -341,14 +341,22 @@ export async function queryHomeSections(client: SupabaseClient): Promise<Block[]
     source_kind: AlbumKind;
     is_visible: boolean;
     album_id: string | null;
+    /* Absent until the video-poster migration runs. */
+    poster_asset_id?: string | null;
     image: AssetRef;
   }>((from, to) =>
     client
       .from("home_sections")
-      .select("id, label, layout, source_kind, is_visible, album_id, image:media_assets(url)")
+      /* `*` so the poster column is read once it exists; `!asset_id` names the
+         relation, since home_sections then points at media_assets twice. */
+      .select("*, image:media_assets!asset_id(url)")
       .order("sort_order")
       .order("id")
       .range(from, to),
+  );
+  const posters = await queryAssetUrls(
+    client,
+    rows.map((row) => row.poster_asset_id).filter((id): id is string => Boolean(id)),
   );
   return rows.map((row) => ({
     id: row.id,
@@ -358,5 +366,14 @@ export async function queryHomeSections(client: SupabaseClient): Promise<Block[]
     on: row.is_visible,
     albumId: row.album_id,
     image: urlOf(row.image),
+    poster: (row.poster_asset_id && posters.get(row.poster_asset_id)) || "",
   }));
+}
+
+/** URL of each media asset id, for references read without an embed. */
+async function queryAssetUrls(client: SupabaseClient, ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await client.from("media_assets").select("id, url").in("id", [...new Set(ids)]);
+  if (error) throw readFailed(error);
+  return new Map((data ?? []).map((asset: { id: string; url: string }) => [asset.id, asset.url]));
 }
