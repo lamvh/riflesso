@@ -1,4 +1,4 @@
-import type { AdminState } from "./admin-state";
+import type { AdminState } from "./admin-state"
 
 /** The screens the dashboard is made of, in sidebar order. */
 export const VIEWS = [
@@ -12,8 +12,8 @@ export const VIEWS = [
   "settings",
   "history",
   "status",
-] as const;
-export type View = (typeof VIEWS)[number];
+] as const
+export type View = (typeof VIEWS)[number]
 
 export const VIEW_HREF: Record<View, string> = {
   overview: "/dashboard",
@@ -26,10 +26,10 @@ export const VIEW_HREF: Record<View, string> = {
   settings: "/dashboard/settings",
   history: "/dashboard/history",
   status: "/dashboard/status",
-};
+}
 
 export const VIEW_LABEL: Record<View, string> = {
-  overview: "Overview",
+  overview: "Overview 123",
   artists: "Artists",
   albums: "Albums",
   cats: "Categories",
@@ -39,10 +39,10 @@ export const VIEW_LABEL: Record<View, string> = {
   settings: "Site settings",
   history: "History",
   status: "Status",
-};
+}
 
 export const viewFromPath = (pathname: string): View =>
-  VIEWS.find((view) => VIEW_HREF[view] === pathname) ?? "overview";
+  VIEWS.find((view) => VIEW_HREF[view] === pathname) ?? "overview"
 
 /**
  * The numbers the sidebar, the page header, and the overview stats all quote.
@@ -50,13 +50,13 @@ export const viewFromPath = (pathname: string): View =>
  * corners of the same screen.
  */
 export function adminTotals(state: AdminState) {
-  const liveArtists = state.artists.filter((artist) => artist.live).length;
-  const liveAlbums = state.albums.filter((album) => album.live).length;
+  const liveArtists = state.artists.filter((artist) => artist.live).length
+  const liveAlbums = state.albums.filter((album) => album.live).length
   const images = state.albums.reduce(
     (total, album) => total + album.frames.length,
     0,
-  );
-  const liveBlocks = state.blocks.filter((block) => block.on).length;
+  )
+  const liveBlocks = state.blocks.filter((block) => block.on).length
 
   return {
     artists: state.artists.length,
@@ -72,20 +72,20 @@ export function adminTotals(state: AdminState) {
     liveBlocks,
     cats: state.cats.length,
     contacts: state.contacts.length,
-  };
+  }
 }
 
 /** Sidebar counts, only for the screens that are lists. */
 export function navCount(view: View, totals: ReturnType<typeof adminTotals>) {
   switch (view) {
     case "artists":
-      return totals.artists;
+      return totals.artists
     case "albums":
-      return totals.albums;
+      return totals.albums
     case "cats":
-      return totals.cats;
+      return totals.cats
     default:
-      return null;
+      return null
   }
 }
 
@@ -99,27 +99,45 @@ export function pageTitle(
       return [
         "Artists",
         `${totals.artists} artists, ${totals.liveArtists} visible in the directory`,
-      ];
+      ]
     case "albums":
-      return ["Albums", `${totals.albums} albums holding ${totals.images} images`];
+      return [
+        "Albums",
+        `${totals.albums} albums holding ${totals.images} images`,
+      ]
     case "cats":
-      return ["Categories", "The disciplines that filter the directory and describe artists"];
+      return [
+        "Categories",
+        "The disciplines that filter the directory and describe artists",
+      ]
     case "home":
       return [
         "Homepage",
         `${totals.slides} hero slides and ${totals.liveBlocks} of ${totals.blocks} sections showing`,
-      ];
+      ]
     case "policy":
-      return ["Policy", "Privacy, cookies and terms of use on the /policy page"];
+      return ["Policy", "Privacy, cookies and terms of use on the /policy page"]
     case "media":
-      return ["Media", "Every file stored in the R2 bucket, its size, and what uses it"];
+      return [
+        "Media",
+        "Every file stored in the R2 bucket, its size, and what uses it",
+      ]
     case "settings":
-      return ["Site settings", "Visibility, logo, search listing, About copy, contact cards and footer"];
+      return [
+        "Site settings",
+        "Visibility, logo, search listing, About copy, contact cards and footer",
+      ]
     case "history":
-      return ["History", "Every save, what it changed, and a way back to any of them"];
+      return [
+        "History",
+        "Every save, what it changed, and a way back to any of them",
+      ]
     case "status":
-      return ["Status", "Live health of Supabase, the R2 bucket and the public media address"];
+      return [
+        "Status",
+        "Live health of Supabase, the R2 bucket and the public media address",
+      ]
     case "overview":
-      return ["Overview", "What visitors see on the Riflesso site right now"];
+      return ["Overview", "What visitors see on the Riflesso site right now"]
   }
 }
