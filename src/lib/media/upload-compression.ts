@@ -36,6 +36,18 @@ export function presetOf(value: UploadCompression): CompressionPreset | "custom"
   return hit ?? "custom";
 }
 
+/**
+ * Compression switched on or off. Off keeps the current quality and edge so
+ * switching back on restores them; a setting that only ever held the
+ * Original preset's numbers comes back as the default instead.
+ */
+export function withCompression(value: UploadCompression, on: boolean): UploadCompression {
+  if (!on) return { ...value, original: true };
+  const fromOriginal =
+    value.quality === COMPRESSION_PRESETS.original.value.quality && value.maxEdge === COMPRESSION_PRESETS.original.value.maxEdge;
+  return fromOriginal ? DEFAULT_COMPRESSION : { ...value, original: false };
+}
+
 /** Short description, e.g. "Balanced" or "Custom · quality 85 · 3200px". */
 export function describeCompression(value: UploadCompression): string {
   const preset = presetOf(value);

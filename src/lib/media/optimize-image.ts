@@ -1,5 +1,6 @@
 import "server-only";
 
+import { onCloudflareWorkers } from "./on-cloudflare-workers";
 import type { OptimizeOptions, OptimizedImage } from "./optimize-image-shared";
 
 export { MAX_EDGE, type OptimizedImage } from "./optimize-image-shared";
@@ -15,14 +16,11 @@ export { MAX_EDGE, type OptimizedImage } from "./optimize-image-shared";
  * the other's encoder.
  */
 
-const onWorkers = () =>
-  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
-
 export async function optimizeImage(
   input: Buffer,
   options: OptimizeOptions = {},
 ): Promise<OptimizedImage> {
-  if (onWorkers()) {
+  if (onCloudflareWorkers()) {
     const { optimizeImageWithCloudflareImages } = await import(
       "./optimize-image-with-cloudflare-images"
     );

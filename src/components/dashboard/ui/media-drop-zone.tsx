@@ -10,7 +10,7 @@ import { acceptedFiles, uploadingLabel, useMediaUpload, type UploadedFile } from
  * over it, an outline and a label say what letting go will do; while it
  * uploads, the area dims. `multiple` passes every accepted file, otherwise the
  * first. `onEach` hears about each file as it is stored; `onUploaded` gets the
- * whole batch at the end.
+ * whole batch at the end. `folder` files every upload there as it is stored.
  */
 export function MediaDropZone({
   onUploaded,
@@ -19,6 +19,7 @@ export function MediaDropZone({
   multiple = false,
   label = "Drop to upload",
   className = "",
+  folder,
   children,
 }: {
   onUploaded?: (urls: string[], files: UploadedFile[]) => void;
@@ -27,9 +28,10 @@ export function MediaDropZone({
   multiple?: boolean;
   label?: string;
   className?: string;
+  folder?: string;
   children: ReactNode;
 }) {
-  const { upload, busy, progress } = useMediaUpload();
+  const { upload, busy, progress } = useMediaUpload({ folder });
   const [over, setOver] = useState(false);
   /* dragenter/leave fire for every child; count them to know when we left. */
   const depth = useRef(0);

@@ -33,7 +33,6 @@ type ImagesBinding = {
   };
 };
 
-const streamOf = (input: Buffer) => new Blob([new Uint8Array(input)]).stream();
 
 async function imagesBinding(): Promise<ImagesBinding> {
   const { env } = await getCloudflareContext({ async: true });
@@ -53,7 +52,9 @@ export async function optimizeImageWithCloudflareImages(
   { animated = false, quality = QUALITY, maxEdge = MAX_EDGE }: OptimizeOptions = {},
 ): Promise<OptimizedImage> {
   const images = await imagesBinding();
-  const info = await images.info(streamOf(input));
+  /* One copy of the bytes; every read below streams from it. */
+  const source = new Blob([new Uint8Array(input)]);
+  const info = await images.info(source.stream());
   const width = info.width ?? 0;
   const height = info.height ?? 0;
   const keepable = KEEPABLE[info.format];
@@ -67,17 +68,19 @@ export async function optimizeImageWithCloudflareImages(
   const size = fitted(width, height, maxEdge);
   const encode = async (format: string, extension: string): Promise<OptimizedImage> => {
     const result = await images
-      .input(streamOf(input))
+      .input(source.stream())
       .transform({ width: maxEdge, height: maxEdge, fit: "scale-down" })
       .output({ format, quality });
     const body = Buffer.from(await result.response().arrayBuffer());
     return { body, contentType: format, extension, ...size };
   };
 
-  const candidates = [await encode("image/webp", "webp")];
-
-  /* JPEG often beats WebP on grain; PNG sources may carry alpha, so they skip it. */
-  if (info.format === "image/jpeg") candidates.push(await encode("image/jpeg", "jpg"));
+  /* JPEG often beats WebP on grain; PNG sources may carry alpha, so they skip it.
+     Both encodes run at once: the binding does the work, the Worker only waits. */
+  const candidates = await Promise.all([
+    encode("image/webp", "webp"),
+    ...(info.format === "image/jpeg" ? [encode("image/jpeg", "jpg")] : []),
+  ]);
 
   /* An original that is already lean and needs no resizing is left untouched. */
   if (keepable && Math.max(width, height) <= maxEdge) {

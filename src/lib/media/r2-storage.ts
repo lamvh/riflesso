@@ -1,11 +1,15 @@
 import "server-only";
 
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
 import {
   DeleteObjectsCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+
+import { onCloudflareWorkers } from "./on-cloudflare-workers";
 
 /*
  * Cloudflare R2 through its S3 API. Uploads are written by the dashboard's
@@ -153,6 +157,26 @@ export async function deleteObjects(
 /** Objects are immutable: every upload gets its own key, so it can cache forever. */
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 
+/** The slice of the R2 binding (`MEDIA_BUCKET` in wrangler.jsonc) used here. */
+type R2Binding = {
+  put(
+    key: string,
+    value: ArrayBuffer | ArrayBufferView,
+    options: { httpMetadata: { contentType: string; cacheControl: string } },
+  ): Promise<unknown>;
+};
+
+/**
+ * The bucket binding on Workers, else null. Writing through it costs the
+ * Worker next to no CPU, where the S3 SDK signs the request and checksums the
+ * whole body in JavaScript, which is what pushed uploads past the CPU limit.
+ */
+async function bucketBinding(): Promise<R2Binding | null> {
+  if (!onCloudflareWorkers()) return null;
+  const { env } = await getCloudflareContext({ async: true });
+  return (env as unknown as { MEDIA_BUCKET?: R2Binding }).MEDIA_BUCKET ?? null;
+}
+
 export async function putObject({
   config,
   key,
@@ -164,6 +188,11 @@ export async function putObject({
   body: Buffer;
   contentType: string;
 }): Promise<string> {
+  const bucket = await bucketBinding();
+  if (bucket) {
+    await bucket.put(key, body, { httpMetadata: { contentType, cacheControl: CACHE_CONTROL } });
+    return `${config.publicBaseUrl}/${key}`;
+  }
   await r2Client(config).send(
     new PutObjectCommand({
       Bucket: config.bucket,

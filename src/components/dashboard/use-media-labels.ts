@@ -78,6 +78,15 @@ export function useMediaLabels(dispatch: Dispatch<AdminAction>) {
       after?.();
     });
 
+  /** Patches in labels the server already saved elsewhere (the upload route files fresh uploads). */
+  const merge = useCallback(
+    (saved: Record<string, MediaLabel>) =>
+      setReport((current) =>
+        current?.state === "ok" ? { ...current, labels: { ...current.labels, ...saved } } : current,
+      ),
+    [],
+  );
+
   const update = (keys: string[], change: MediaLabelChange, message: string) =>
     run(
       () => updateMediaLabels(keys, change),
@@ -110,6 +119,7 @@ export function useMediaLabels(dispatch: Dispatch<AdminAction>) {
     foldersReady,
     saving,
     update,
+    merge,
     rename,
     createFolder,
     retag,

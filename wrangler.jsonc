@@ -24,6 +24,13 @@
 		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
 	},
+	// Uploads are written through this binding; keep bucket_name equal to R2_BUCKET.
+	"r2_buckets": [
+		{
+			"binding": "MEDIA_BUCKET",
+			"bucket_name": "riflesso"
+		}
+	],
 	"observability": {
 		"enabled": true
 	},

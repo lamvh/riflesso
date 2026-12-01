@@ -8,11 +8,12 @@ import {
   EDGE_OPTIONS,
   presetOf,
   QUALITY_RANGE,
+  withCompression,
   type CompressionPreset,
 } from "@/lib/media/upload-compression";
 
 import { useUploadCompression } from "../use-upload-compression";
-import { buttonClass, Segmented } from "./controls";
+import { buttonClass, Segmented, Switch } from "./controls";
 import { SelectField } from "./fields";
 
 const PRESET_OPTIONS = [
@@ -24,7 +25,8 @@ const PRESET_OPTIONS = [
 ];
 
 /**
- * "Compression: Balanced" — opens a small panel to choose how uploads are
+ * A switch that turns upload compression on or off in one click, and
+ * "Compression: Balanced" — which opens a small panel to choose how uploads are
  * compressed. The choice is remembered in this browser and applies to every
  * upload in the dashboard (album, artist, hero, library…).
  */
@@ -54,15 +56,22 @@ export function UploadCompressionControl({ align = "left" }: { align?: "left" | 
     };
   }, [open]);
 
+  const compressing = !value.original;
+
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative flex items-center gap-[6px]">
+      <Switch
+        on={compressing}
+        label={compressing ? "Turn upload compression off" : "Turn upload compression on"}
+        onClick={() => set(withCompression(value, !compressing))}
+      />
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
         className={buttonClass("ghost", "sm")}
       >
-        Compression: {describeCompression(value)}
+        Compression: {compressing ? describeCompression(value) : "Off"}
       </button>
       {open && (
         <div

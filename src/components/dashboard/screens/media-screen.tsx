@@ -166,8 +166,9 @@ export function MediaScreen() {
 
   /*
    * Fresh uploads: list them, clear filters that would hide them (they are
-   * unused until picked somewhere), file them into the open folder and leave
-   * them selected so they can be tagged or moved straight away.
+   * unused until picked somewhere) and leave them selected so they can be
+   * tagged or moved straight away. The upload route files each one in the
+   * open folder as it is stored; only files it could not file are retried.
    */
   const afterUpload = (files: UploadedFile[]) => {
     load();
@@ -177,7 +178,11 @@ export function MediaScreen() {
     const keys = files.map((file) => file.key).filter(Boolean);
     if (!labels.ready || keys.length === 0) return;
     setSelected(new Set(keys));
-    if (folderPath) labels.update(keys, { folder: folderPath }, `Filed in ${folderPath}`);
+    if (!folderPath) return;
+    const filed = files.filter((file) => file.key && file.folder === folderPath);
+    labels.merge(Object.fromEntries(filed.map((file) => [file.key, { ...labelOf(file.key), folder: folderPath }])));
+    const unfiled = keys.filter((key) => !filed.some((file) => file.key === key));
+    if (unfiled.length) labels.update(unfiled, { folder: folderPath }, `Filed in ${folderPath}`);
   };
 
   /*
@@ -352,6 +357,7 @@ export function MediaScreen() {
           multiple
           accept={LIBRARY_TYPES}
           label={folderPath ? `Drop to upload into ${folderPath}` : "Drop to upload to the library"}
+          folder={folderPath || undefined}
           onUploaded={(_, files) => afterUpload(files)}
           className="flex min-w-0 flex-col gap-[14px] rounded-[10px]"
         >
@@ -394,7 +400,7 @@ export function MediaScreen() {
             </Button>
             {report?.state === "ok" && <UploadCompressionControl align="right" />}
             {report?.state === "ok" && (
-              <UploadButton multiple accept={LIBRARY_TYPES} onUploadedAll={afterUpload} className={buttonClass("primary", "sm")}>
+              <UploadButton multiple accept={LIBRARY_TYPES} folder={folderPath || undefined} onUploadedAll={afterUpload} className={buttonClass("primary", "sm")}>
                 <UploadIcon size={14} />
                 {folderPath ? "Upload here" : "Upload"}
               </UploadButton>

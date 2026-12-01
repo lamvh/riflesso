@@ -76,8 +76,9 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
             ...state.slides,
             {
               id: newId(),
-              pub: "Untitled",
-              credit: "Artist — Role",
+              /* Left empty for the editor to fill; the inputs show examples as placeholders. */
+              pub: "",
+              credit: "",
               src: "",
               pos: "50% 18%",
               posTablet: "",

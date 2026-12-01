@@ -5,6 +5,7 @@ import { hasAdminSession } from "@/lib/auth/require-admin-session";
 import { optimizeImage } from "@/lib/media/optimize-image";
 import { KEEPABLE } from "@/lib/media/optimize-image-shared";
 import { compressionFromForm } from "@/lib/media/upload-compression";
+import { changeMediaLabels } from "@/lib/media/media-label-store";
 import { mediaKey, putObject, r2Config } from "@/lib/media/r2-storage";
 
 /**
@@ -99,9 +100,14 @@ export async function POST(request: Request) {
       contentType: stored.contentType,
     });
 
+    /* Filed here, in the same request that stored it, so a picture never
+       lands unfiled because a follow-up request after the batch failed. */
+    const filed = await fileInFolder(key, form.get("folder"));
+
     return NextResponse.json({
       url,
       key,
+      ...filed,
       bytes: stored.body.length,
       originalBytes: file.size,
       width: stored.width,
@@ -111,4 +117,15 @@ export async function POST(request: Request) {
     const reason = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json({ error: `Upload failed: ${reason}` }, { status: 502 });
   }
+}
+
+/**
+ * Puts a fresh upload in the folder the editor had open. The file is already
+ * stored, so a failure is reported next to the address instead of failing the
+ * upload; the dashboard can retry the filing on its own.
+ */
+async function fileInFolder(key: string, folder: FormDataEntryValue | null) {
+  if (typeof folder !== "string" || !folder.trim()) return {};
+  const result = await changeMediaLabels([key], { folder });
+  return result.ok ? { folder: result.labels[key]?.folder ?? "" } : { folderError: result.error };
 }

@@ -8,6 +8,7 @@ import { acceptedFiles, uploadingLabel, useMediaUpload, type UploadedFile } from
  * A file picker dressed as a button. Uploads go to R2 (see useMediaUpload).
  * With `multiple`, several files can be picked at once: `onUploaded` runs for
  * each as soon as it is stored, `onUploadedAll` once the batch is through.
+ * `folder` files every upload there as it is stored (Media screen).
  */
 export function UploadButton({
   onUploaded,
@@ -16,6 +17,7 @@ export function UploadButton({
   children,
   accept = "image/*",
   multiple = false,
+  folder,
 }: {
   onUploaded?: (url: string) => void;
   onUploadedAll?: (files: UploadedFile[]) => void;
@@ -23,8 +25,9 @@ export function UploadButton({
   children: ReactNode;
   accept?: string;
   multiple?: boolean;
+  folder?: string;
 }) {
-  const { upload, busy, progress } = useMediaUpload();
+  const { upload, busy, progress } = useMediaUpload({ folder });
 
   return (
     <label
