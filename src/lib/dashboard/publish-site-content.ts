@@ -103,10 +103,14 @@ export async function publishSiteContent(
   if (content.blocks.some((block) => block.posterPos?.trim() || block.autoplay)) {
     const probe = await client.from("home_sections").select("poster_position, autoplay").limit(1);
     if (probe.error) {
+      /* Name the cause: a column that is really missing, or one the API has not
+         picked up yet because its schema cache was not reloaded after the migration. */
+      const stale = /schema cache/i.test(probe.error.message);
       return {
         ok: false,
-        error:
-          "Poster focus and video autoplay need the database migration 20261201000000_add_home_video_display_options.sql — back up, run it, then publish again",
+        error: stale
+          ? `The database has the video columns but its API has not reloaded them yet (${probe.error.message}). In the Supabase SQL editor run: notify pgrst, 'reload schema'; then publish again`
+          : `Poster focus and video autoplay need the database migration 20261201000000_add_home_video_display_options.sql — back up, run it, then publish again (${probe.error.message})`,
       };
     }
   }
