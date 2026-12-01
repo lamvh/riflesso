@@ -370,6 +370,11 @@ src/
     thumbnail nét nhất có được (maxres → sd → hq), file dùng frame đầu.
     Lưu `home_sections.poster_asset_id` — cần migration
     `20261127000000_add_home_video_poster.sql` (`video-poster-button.tsx`).
+    **Crop poster** chọn điểm lấy nét (click/kéo, 9 anchor, phím mũi tên) với
+    preview khung 16:9 như homepage; lưu `object-position` ở
+    `home_sections.poster_position` — cần migration
+    `20261201000000_add_home_video_poster_position.sql`
+    (`section-video-poster-focus.tsx`, dùng chung `focus-point-picker.tsx` với hero).
 
   Chưa có nguồn thì section không hiện. Thêm được nhiều section video; **Delete section** để xoá.
 - **Policy** (`/policy`, `src/app/policy/page.tsx`) — một trang gồm Privacy,

@@ -50,8 +50,16 @@ export type HomeSectionView =
   | { layout: "rail"; key: string; heading: string; items: MediaItem[]; category?: string }
   | { layout: "feature"; key: string; heading: string; item: MediaItem; section: MediaSection }
   | { layout: "banner"; key: string; heading: string; src: string }
-  | { layout: "video"; key: string; heading: string; src: string; poster: string }
-  | { layout: "youtube"; key: string; heading: string; videoId: string; startSeconds: number; poster: string };
+  | { layout: "video"; key: string; heading: string; src: string; poster: string; posterPos: string }
+  | {
+      layout: "youtube";
+      key: string;
+      heading: string;
+      videoId: string;
+      startSeconds: number;
+      poster: string;
+      posterPos: string;
+    };
 
 /** Switched-on sections, top to bottom, with the albums each one shows. */
 export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSectionView[] {
@@ -77,12 +85,14 @@ export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSection
       const videoId = youtubeVideoId(block.image);
       /* "" when unset: the YouTube thumbnail or the file's first frame stands in. */
       const poster = block.poster?.trim() ?? "";
+      /* Where the still is focused when its frame crops it; "" is the centre. */
+      const posterPos = block.posterPos?.trim() ?? "";
       if (videoId) {
         const startSeconds = youtubeStartSeconds(block.image);
-        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster }];
+        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos }];
       }
       return isVideoSrc(block.image)
-        ? [{ layout: "video", key, heading: block.label, src: block.image, poster }]
+        ? [{ layout: "video", key, heading: block.label, src: block.image, poster, posterPos }]
         : [];
     }
 

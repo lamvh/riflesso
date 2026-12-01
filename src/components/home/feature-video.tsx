@@ -15,7 +15,18 @@ import { VideoPosterButton } from "./video-poster-button";
  * file's metadata loads up front and `#t=0.001` asks the browser to show the
  * first frame instead of a blank box (iOS Safari otherwise draws nothing).
  */
-export function FeatureVideo({ heading, src, poster }: { heading: string; src: string; poster: string }) {
+export function FeatureVideo({
+  heading,
+  src,
+  poster,
+  posterPos,
+}: {
+  heading: string;
+  src: string;
+  poster: string;
+  /** Focus of the still when the 85vh cap crops it; "" is the centre. */
+  posterPos: string;
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const title = heading.trim() || "Film";
@@ -31,7 +42,7 @@ export function FeatureVideo({ heading, src, poster }: { heading: string; src: s
     <section className="rfl-reveal pt-[70px]">
       {heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <div className="relative px-5">
-        {cover && <VideoPosterButton src={poster} title={title} fill={false} onPlay={play} />}
+        {cover && <VideoPosterButton src={poster} position={posterPos} title={title} fill={false} onPlay={play} />}
         <video
           ref={video}
           src={poster ? src : `${src}#t=0.001`}

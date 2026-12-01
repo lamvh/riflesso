@@ -343,6 +343,8 @@ export async function queryHomeSections(client: SupabaseClient): Promise<Block[]
     album_id: string | null;
     /* Absent until the video-poster migration runs. */
     poster_asset_id?: string | null;
+    /* Absent until the poster-position migration runs. */
+    poster_position?: string | null;
     image: AssetRef;
   }>((from, to) =>
     client
@@ -367,6 +369,7 @@ export async function queryHomeSections(client: SupabaseClient): Promise<Block[]
     albumId: row.album_id,
     image: urlOf(row.image),
     poster: (row.poster_asset_id && posters.get(row.poster_asset_id)) || "",
+    posterPos: row.poster_position ?? "",
   }));
 }
 

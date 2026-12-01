@@ -28,6 +28,7 @@ import {
   UNFILED,
   type FolderFilter,
 } from "../media-folder-list";
+import { MediaImageSpecs } from "../media-image-specs";
 import { MediaLibraryStats } from "../media-library-stats";
 import { MediaObjectCard } from "../media-object-card";
 import { MediaOrganiserDialogs, type OrganiserDialog } from "../media-organiser-dialogs";
@@ -301,6 +302,8 @@ export function MediaScreen() {
         bucket={report?.state === "ok" ? report.bucket : null}
         totals={totals}
       />
+
+      <MediaImageSpecs />
 
       {state.source === "unreachable" && (
         <p className="font-sans text-[13px] text-draft">

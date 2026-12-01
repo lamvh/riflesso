@@ -25,6 +25,8 @@ type Row = Record<string, unknown>;
 const isRow = (value: unknown): value is Row =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+/** An object-position as the focus pickers write it, or nothing. */
+const FOCUS = /^(?:\d{1,3}% \d{1,3}%)?$/;
 const isStringList = (value: unknown) =>
   Array.isArray(value) && value.every((entry) => typeof entry === "string");
 const oneOf = (list: readonly string[], value: unknown) =>
@@ -120,6 +122,12 @@ export function findPublishProblem(input: unknown): string | null {
       return `${text(block.label) || "Video section"}: needs an mp4 / webm file or a YouTube link`;
     }
   }
+
+  /* A poster focus becomes a CSS object-position: "x% y%" only, or empty. */
+  const badFocus = blocks.find(
+    (block) => block.posterPos !== undefined && !(typeof block.posterPos === "string" && FOCUS.test(block.posterPos.trim())),
+  );
+  if (badFocus) return `${text(badFocus.label) || "Video section"}: malformed poster focus`;
 
   const seo = withSeoDefaults(settings.seo);
   const sources = [

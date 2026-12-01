@@ -9,6 +9,7 @@ import type { Block } from "@/lib/dashboard/admin-types";
 import { isVideoSrc } from "@/lib/media-src";
 import { youtubeThumbnailUrl, youtubeVideoId } from "@/lib/youtube-video";
 
+import { SectionVideoPosterFocus } from "./section-video-poster-focus";
 import { MediaDropZone } from "./ui/media-drop-zone";
 import { MediaLibraryButton } from "./ui/media-library-picker";
 import { UploadButton } from "./ui/upload-button";
@@ -42,6 +43,7 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
   const poster = block.poster ?? "";
   /* Sharp, wide still shown on the page before the video loads. */
   const setPoster = (src: string) => dispatch({ type: "block/setPoster", index, poster: src });
+  const [cropping, setCropping] = useState(false);
   const linked = youtubeVideoId(block.image) ? block.image : "";
   const [link, setLink] = useState(linked);
   /* Follow the stored value when it changes elsewhere (upload, undo, restore). */
@@ -106,6 +108,11 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
           Choose from library
         </MediaLibraryButton>
         {poster && (
+          <button type="button" className={ACTION} aria-expanded={cropping} onClick={() => setCropping(!cropping)}>
+            {cropping ? "Done cropping" : "Crop poster"}
+          </button>
+        )}
+        {poster && (
           <button type="button" className={ACTION} onClick={() => setPoster("")}>
             Remove poster
           </button>
@@ -114,6 +121,14 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
           {poster ? "shown until play" : "none — uses the video's own thumbnail"}
         </span>
       </div>
+      {poster && cropping && (
+        <SectionVideoPosterFocus
+          poster={poster}
+          position={block.posterPos ?? ""}
+          label={block.label || "Video section"}
+          onChange={(position) => dispatch({ type: "block/setPosterPos", index, position })}
+        />
+      )}
       <div className="flex flex-wrap gap-x-[12px] gap-y-[4px]">
         <button
           type="button"
@@ -141,7 +156,12 @@ export function SectionVideoPreview({ block, index, dispatch }: Props) {
       className="h-[44px] w-[78px] shrink-0 overflow-hidden rounded-[4px] bg-well"
     >
       {block.poster ? (
-        <img src={block.poster} alt="" className={`h-full w-full object-cover ${dim}`} />
+        <img
+          src={block.poster}
+          alt=""
+          style={block.posterPos?.trim() ? { objectPosition: block.posterPos } : undefined}
+          className={`h-full w-full object-cover ${dim}`}
+        />
       ) : youtubeId ? (
         <img src={youtubeThumbnailUrl(youtubeId)} alt="" className={`h-full w-full object-cover ${dim}`} />
       ) : (

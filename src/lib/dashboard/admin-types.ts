@@ -90,6 +90,11 @@ export type Block = {
    * before posters existed (drafts, history) still reads.
    */
   poster?: string;
+  /**
+   * Which part of the poster stays in frame, as a CSS object-position
+   * ("x% y%"). Empty or absent: the centre.
+   */
+  posterPos?: string;
 };
 
 /**

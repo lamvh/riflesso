@@ -16,17 +16,21 @@ const SIZES = "calc(100vw - 40px)";
  * when a source fails (used for YouTube's thumbnail sizes).
  *
  * `fill` lays the still over a box the parent sizes (the 16:9 YouTube frame);
- * otherwise the still sets the height from its own ratio.
+ * otherwise the still sets the height from its own ratio. `position` is the
+ * editor's focus (CSS object-position) for whatever the frame crops away; it
+ * applies to the first source only, the editor's own still.
  */
 export function VideoPosterButton({
   src,
   fallbacks = [],
+  position = "",
   title,
   fill,
   onPlay,
 }: {
   src: string;
   fallbacks?: string[];
+  position?: string;
   title: string;
   fill: boolean;
   onPlay: () => void;
@@ -50,6 +54,7 @@ export function VideoPosterButton({
           alt=""
           loading="lazy"
           draggable={false}
+          style={attempt === 0 && position.trim() ? { objectPosition: position } : undefined}
           onError={next}
           /* YouTube answers a missing size with a 120px grey placeholder rather than an error. */
           onLoad={(event) => {

@@ -19,11 +19,14 @@ export function FeatureYoutubeVideo({
   videoId,
   startSeconds,
   poster,
+  posterPos,
 }: {
   heading: string;
   videoId: string;
   startSeconds: number;
   poster: string;
+  /** Focus of the uploaded still in the 16:9 frame; "" is the centre. */
+  posterPos: string;
 }) {
   const [playing, setPlaying] = useState(false);
   const title = heading.trim() || "Film";
@@ -44,7 +47,15 @@ export function FeatureYoutubeVideo({
               className="absolute inset-0 h-full w-full border-0"
             />
           ) : (
-            <VideoPosterButton src={first} fallbacks={rest} title={title} fill onPlay={() => setPlaying(true)} />
+            <VideoPosterButton
+              src={first}
+              fallbacks={rest}
+              /* The focus was chosen on the uploaded still, not on YouTube's thumbnails. */
+              position={poster ? posterPos : ""}
+              title={title}
+              fill
+              onPlay={() => setPlaying(true)}
+            />
           )}
         </div>
       </div>

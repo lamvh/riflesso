@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { hasAdminSession } from "@/lib/auth/require-admin-session";
 
+import { IMAGE_LIMITS, imageLimitProblem, readImageSize } from "@/lib/media/image-delivery-limits";
 import { optimizeImage } from "@/lib/media/optimize-image";
 import { KEEPABLE } from "@/lib/media/optimize-image-shared";
 import { compressionFromForm } from "@/lib/media/upload-compression";
@@ -79,6 +80,21 @@ export async function POST(request: Request) {
   /* Quality and size come from the dashboard's compression setting, clamped. */
   const compression = compressionFromForm(form);
   const keepAsIs = isImage && compression.original && (KEEPABLE[file.type] || file.type === "image/gif");
+
+  /* Refuse what Cloudflare Images can't resize: kept as is, it would be stored
+     but never load on the site; compressed, the encoder would refuse it. */
+  if (isImage) {
+    const problem = imageLimitProblem(readImageSize(input));
+    if (problem) return NextResponse.json({ error: problem }, { status: 413 });
+    if (!keepAsIs && input.length > IMAGE_LIMITS.encodeBytes) {
+      return NextResponse.json(
+        {
+          error: `That picture is ${megabytes(input.length)}. Compression can take at most ${megabytes(IMAGE_LIMITS.encodeBytes)}; export it smaller and upload again.`,
+        },
+        { status: 413 },
+      );
+    }
+  }
 
   try {
     const stored = !isImage

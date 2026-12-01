@@ -114,6 +114,7 @@ export default async function HomePage() {
                       heading={section.heading}
                       src={section.src}
                       poster={section.poster}
+                      posterPos={section.posterPos}
                     />
                   );
                 case "youtube":
@@ -124,6 +125,7 @@ export default async function HomePage() {
                       videoId={section.videoId}
                       startSeconds={section.startSeconds}
                       poster={section.poster}
+                      posterPos={section.posterPos}
                     />
                   );
               }
