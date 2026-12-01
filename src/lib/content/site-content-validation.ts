@@ -128,6 +128,8 @@ export function findPublishProblem(input: unknown): string | null {
     (block) => block.posterPos !== undefined && !(typeof block.posterPos === "string" && FOCUS.test(block.posterPos.trim())),
   );
   if (badFocus) return `${text(badFocus.label) || "Video section"}: malformed poster focus`;
+  const badAutoplay = blocks.find((block) => block.autoplay !== undefined && typeof block.autoplay !== "boolean");
+  if (badAutoplay) return `${text(badAutoplay.label) || "Video section"}: malformed autoplay setting`;
 
   const seo = withSeoDefaults(settings.seo);
   const sources = [

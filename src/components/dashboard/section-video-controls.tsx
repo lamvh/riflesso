@@ -10,6 +10,7 @@ import { isVideoSrc } from "@/lib/media-src";
 import { youtubeThumbnailUrl, youtubeVideoId } from "@/lib/youtube-video";
 
 import { SectionVideoPosterFocus } from "./section-video-poster-focus";
+import { Switch } from "./ui/controls";
 import { MediaDropZone } from "./ui/media-drop-zone";
 import { MediaLibraryButton } from "./ui/media-library-picker";
 import { UploadButton } from "./ui/upload-button";
@@ -129,6 +130,19 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
           onChange={(position) => dispatch({ type: "block/setPosterPos", index, position })}
         />
       )}
+      <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+        <Switch
+          on={block.autoplay === true}
+          label={`Autoplay ${block.label || "the video section"}`}
+          onClick={() => dispatch({ type: "block/setAutoplay", index, autoplay: !block.autoplay })}
+        />
+        <span className="font-sans text-[12px] text-graphite">Autoplay</span>
+        <span className="font-sans text-[12px] text-subtle">
+          {block.autoplay
+            ? "plays muted and looping while on screen; visitors turn the sound on"
+            : "off — the visitor presses play"}
+        </span>
+      </div>
       <div className="flex flex-wrap gap-x-[12px] gap-y-[4px]">
         <button
           type="button"

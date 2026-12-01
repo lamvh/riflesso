@@ -50,7 +50,7 @@ export type HomeSectionView =
   | { layout: "rail"; key: string; heading: string; items: MediaItem[]; category?: string }
   | { layout: "feature"; key: string; heading: string; item: MediaItem; section: MediaSection }
   | { layout: "banner"; key: string; heading: string; src: string }
-  | { layout: "video"; key: string; heading: string; src: string; poster: string; posterPos: string }
+  | { layout: "video"; key: string; heading: string; src: string; poster: string; posterPos: string; autoplay: boolean }
   | {
       layout: "youtube";
       key: string;
@@ -59,6 +59,7 @@ export type HomeSectionView =
       startSeconds: number;
       poster: string;
       posterPos: string;
+      autoplay: boolean;
     };
 
 /** Switched-on sections, top to bottom, with the albums each one shows. */
@@ -87,12 +88,13 @@ export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSection
       const poster = block.poster?.trim() ?? "";
       /* Where the still is focused when its frame crops it; "" is the centre. */
       const posterPos = block.posterPos?.trim() ?? "";
+      const autoplay = block.autoplay === true;
       if (videoId) {
         const startSeconds = youtubeStartSeconds(block.image);
-        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos }];
+        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos, autoplay }];
       }
       return isVideoSrc(block.image)
-        ? [{ layout: "video", key, heading: block.label, src: block.image, poster, posterPos }]
+        ? [{ layout: "video", key, heading: block.label, src: block.image, poster, posterPos, autoplay }]
         : [];
     }
 

@@ -64,6 +64,8 @@ export type SiteAction =
   | { type: "block/setPoster"; index: number; poster: string }
   /** Where a Video section's poster is focused when cropped; "" is the centre. */
   | { type: "block/setPosterPos"; index: number; position: string }
+  /** Muted autoplay on scroll for a Video section. */
+  | { type: "block/setAutoplay"; index: number; autoplay: boolean }
   /** Drag-and-drop: move one row of an ordered list to a new position. */
   | { type: "list/reorder"; list: ReorderableList; from: number; to: number }
   /** A stored file was re-uploaded: point every use of `key` at `url`. */

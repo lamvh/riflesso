@@ -57,11 +57,27 @@ export function youtubeStartSeconds(link: string): number {
   return Number(h) * 3600 + Number(m) * 60 + Number(s);
 }
 
-/** Privacy-enhanced embed: no YouTube cookies until the visitor presses play. */
-export function youtubeEmbedUrl(id: string, startSeconds = 0): string {
+/**
+ * Privacy-enhanced embed: no YouTube cookies until the player is shown.
+ * `ambient` is the autoplaying form: muted (browsers allow nothing else),
+ * looping (a one-video playlist is how YouTube loops), and scriptable so the
+ * page can pause it when it scrolls away.
+ */
+export function youtubeEmbedUrl(id: string, startSeconds = 0, { ambient = false } = {}): string {
   const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1" });
   if (startSeconds > 0) params.set("start", String(startSeconds));
+  if (ambient) {
+    params.set("mute", "1");
+    params.set("loop", "1");
+    params.set("playlist", id);
+    params.set("enablejsapi", "1");
+  }
   return `https://www.youtube-nocookie.com/embed/${id}?${params}`;
+}
+
+/** Tells an embed made with enablejsapi to play or pause (YouTube's iframe postMessage protocol). */
+export function commandYoutubePlayer(frame: HTMLIFrameElement | null, command: "playVideo" | "pauseVideo") {
+  frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: command, args: [] }), "https://www.youtube-nocookie.com");
 }
 
 /** hqdefault (480px, letterboxed) exists for every video; small, for dashboard previews. */

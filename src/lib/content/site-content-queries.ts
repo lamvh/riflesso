@@ -343,8 +343,9 @@ export async function queryHomeSections(client: SupabaseClient): Promise<Block[]
     album_id: string | null;
     /* Absent until the video-poster migration runs. */
     poster_asset_id?: string | null;
-    /* Absent until the poster-position migration runs. */
+    /* Absent until the video display-options migration runs. */
     poster_position?: string | null;
+    autoplay?: boolean | null;
     image: AssetRef;
   }>((from, to) =>
     client
@@ -370,6 +371,7 @@ export async function queryHomeSections(client: SupabaseClient): Promise<Block[]
     image: urlOf(row.image),
     poster: (row.poster_asset_id && posters.get(row.poster_asset_id)) || "",
     posterPos: row.poster_position ?? "",
+    autoplay: row.autoplay === true,
   }));
 }
 

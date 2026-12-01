@@ -209,6 +209,14 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
     case "block/setPosterPos":
       return { ...state, blocks: patchAt(state.blocks, action.index, { posterPos: action.position }) };
 
+    case "block/setAutoplay": {
+      const block: Block = state.blocks[action.index];
+      return note(
+        { ...state, blocks: patchAt(state.blocks, action.index, { autoplay: action.autoplay }) },
+        `${block.label || "Video section"}: autoplay ${action.autoplay ? "on" : "off"}`,
+      );
+    }
+
     case "block/rename":
       return { ...state, blocks: patchAt(state.blocks, action.index, { label: action.label }) };
 

@@ -95,6 +95,11 @@ export type Block = {
    * ("x% y%"). Empty or absent: the centre.
    */
   posterPos?: string;
+  /**
+   * A Video section plays by itself, muted and looping, while on screen.
+   * Absent (content from before the option) means off.
+   */
+  autoplay?: boolean;
 };
 
 /**
