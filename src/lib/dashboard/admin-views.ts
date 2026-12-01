@@ -29,7 +29,7 @@ export const VIEW_HREF: Record<View, string> = {
 }
 
 export const VIEW_LABEL: Record<View, string> = {
-  overview: "Overview 123",
+  overview: "Overview",
   artists: "Artists",
   albums: "Albums",
   cats: "Categories",
