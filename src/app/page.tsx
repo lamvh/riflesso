@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense, type CSSProperties } from "react";
 
 import { HeroBanner } from "@/components/home/hero-banner";
@@ -37,8 +37,25 @@ export function generateMetadata(): Promise<Metadata> {
   return pageMetadata("home");
 }
 
-/** Hero slides and sections, in the order and state set on the dashboard. */
-export default async function HomePage() {
+/** Black browser chrome behind a full-screen film that opens the page. */
+const FILM_THEME_COLOR = "#000000";
+
+/**
+ * With a full-screen film opening the page, Safari (and Chrome on Android)
+ * tint the status bar and toolbar black, so the film reads edge to edge.
+ * Otherwise no theme colour: the browser keeps its own. `viewport-fit` comes
+ * from the root layout.
+ */
+export async function generateViewport(): Promise<Viewport> {
+  const { filmLeads } = await homeLayout();
+  return filmLeads ? { themeColor: FILM_THEME_COLOR } : {};
+}
+
+/**
+ * The page's content in the order set on the dashboard, and what opens it: the
+ * hero banner, a full-screen film, or neither. Reads are cached per request.
+ */
+async function homeLayout() {
   const [settings, home] = await Promise.all([getSiteSettings(), getHomeContent()]);
   const slides = toHeroSlides(home.slides);
   /* The banner sits where the dashboard put it among the sections (0 = top). */
@@ -52,6 +69,13 @@ export default async function HomePage() {
   const heroLeads = showHero && sectionsAbove.length === 0;
   /* ...or over a full-screen film that opens it. */
   const filmLeads = isFullscreenSection(sectionsAbove[0] ?? (showHero ? undefined : sectionsBelow[0]));
+  return { settings, slides, sectionsAbove, sectionsBelow, sections, showHero, heroLeads, filmLeads };
+}
+
+/** Hero slides and sections, in the order and state set on the dashboard. */
+export default async function HomePage() {
+  const { settings, slides, sectionsAbove, sectionsBelow, sections, showHero, heroLeads, filmLeads } =
+    await homeLayout();
   const imageryLeads = heroLeads || filmLeads;
 
   return (

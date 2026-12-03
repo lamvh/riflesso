@@ -126,7 +126,7 @@ export function SiteHeader({
       />
 
       <div
-        className={`relative flex h-full items-center justify-between px-5 transition-colors ${EASING} ${
+        className={`relative flex h-full items-center justify-between pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] transition-colors ${EASING} ${
           floating
             ? "text-paper [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]"
             : "text-ink [text-shadow:none]"

@@ -27,8 +27,9 @@ import { VideoPosterButton } from "./video-poster-button";
  */
 
 /** A 16:9 player covering its full-screen frame, centred: the overflow is cropped. */
+/* lvh: the screen's full height with Safari's toolbars tucked away, so the film runs on under them. */
 const COVER_PLAYER =
-  "absolute top-1/2 left-1/2 h-[max(100svh,56.25vw)] w-[max(100vw,177.78svh)] -translate-x-1/2 -translate-y-1/2 border-0";
+  "absolute top-1/2 left-1/2 h-[max(100lvh,56.25vw)] w-[max(100vw,177.78lvh)] -translate-x-1/2 -translate-y-1/2 border-0";
 export function FeatureAmbientYoutube({
   heading,
   videoId,
@@ -69,7 +70,7 @@ export function FeatureAmbientYoutube({
   }, [ambient, ready, play]);
 
   return (
-    <section ref={sectionRef} className={fullscreen ? "relative h-svh" : "rfl-reveal pt-[70px]"}>
+    <section ref={sectionRef} className={fullscreen ? "relative h-lvh" : "rfl-reveal pt-[70px]"}>
       {!fullscreen && heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <div
         ref={frame}

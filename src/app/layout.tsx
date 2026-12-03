@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { draftMode } from "next/headers";
 
 import { ContentPreviewBanner } from "@/components/content-preview-banner";
@@ -16,6 +16,18 @@ import "./globals.css";
  * what is here covers everything else — the 404, verification tags, and the
  * base every relative URL in the metadata is resolved against.
  */
+/**
+ * `viewport-fit=cover` lets the page run edge to edge on iPhone Safari: under
+ * the translucent toolbar and the home indicator, and past the notch in
+ * landscape. Content that must not sit under those reads the safe-area insets
+ * (env(safe-area-inset-*)): the masthead and page gutters in globals.css.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const { metaTitle, metaDescription, brandName, seo } = settings;

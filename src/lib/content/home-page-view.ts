@@ -103,7 +103,7 @@ export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSection
       /* Full screen is a muted, looping backdrop, so it always autoplays. */
       const fullscreen = block.fullscreen === true;
       const autoplay = block.autoplay === true || fullscreen;
-      const scrollPast = fullscreen && true; // TEMP-TEST
+      const scrollPast = fullscreen && block.scrollPast === true;
       if (videoId) {
         const startSeconds = youtubeStartSeconds(block.image);
         return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos, autoplay, fullscreen, scrollPast }];
