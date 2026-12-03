@@ -120,6 +120,25 @@
   --admin-sidebar-w: 64px;
 }
 
+/*
+ * Height of a full-screen film (FeatureAmbientVideo / FeatureAmbientYoutube).
+ * Normally the large viewport. iPhone Safari 26 ends 100lvh at the top edge of
+ * its floating bottom toolbar, yet still paints the page through that
+ * translucent bar, so the next section showed under it. On iPhone (iOS-only
+ * `-webkit-touch-callout`, portrait phone width) the film runs a toolbar's
+ * height further so the bar sits over film, not over the next section.
+ */
+:root {
+  --rfl-film-h: 100lvh;
+}
+@supports (-webkit-touch-callout: none) {
+  @media (orientation: portrait) and (max-width: 40rem) {
+    :root {
+      --rfl-film-h: calc(100lvh + 96px);
+    }
+  }
+}
+
 /* Toasts sit above the bulk-selection bar while it is showing. Unlayered, so
    it outranks the toast's own bottom utility. */
 body[data-bulk] .admin-toast {

@@ -23,7 +23,7 @@ import { useVideoAutoplay } from "./use-video-autoplay";
  *
  * Full screen: the film fills the viewport (cropped to cover it) with no
  * heading, so at the top of the page the masthead can float over it. Its
- * height is the large viewport (lvh), so on iPhone Safari it runs on under
+ * height is --rfl-film-h (globals.css), so on iPhone Safari it runs on under
  * the translucent toolbar, edge to edge.
  */
 export function FeatureAmbientVideo({
@@ -63,7 +63,7 @@ export function FeatureAmbientVideo({
   }, [play]);
 
   return (
-    <section ref={sectionRef} className={fullscreen ? "relative h-lvh" : "rfl-reveal pt-[70px]"}>
+    <section ref={sectionRef} className={fullscreen ? "relative h-(--rfl-film-h)" : "rfl-reveal pt-[70px]"}>
       {!fullscreen && heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <div
         ref={frame}
