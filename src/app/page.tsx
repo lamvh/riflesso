@@ -65,18 +65,20 @@ async function homeLayout() {
   const sections = [...sectionsAbove, ...sectionsBelow];
   /* Hidden banner, or every slide hidden: the page opens on paper instead. */
   const showHero = isPartShown(settings, "home:hero") && slides.length > 0;
-  /* The masthead floats over the banner only when the banner opens the page. */
   const heroLeads = showHero && sectionsAbove.length === 0;
+  /* The banner runs under the masthead unless the dashboard turned that off. */
+  const heroUnderHeader = settings.heroAutoplay.underHeader;
   /* ...or over a full-screen film that opens it. */
   const filmLeads = isFullscreenSection(sectionsAbove[0] ?? (showHero ? undefined : sectionsBelow[0]));
-  return { settings, slides, sectionsAbove, sectionsBelow, sections, showHero, heroLeads, filmLeads };
+  return { settings, slides, sectionsAbove, sectionsBelow, sections, showHero, heroLeads, heroUnderHeader, filmLeads };
 }
 
 /** Hero slides and sections, in the order and state set on the dashboard. */
 export default async function HomePage() {
-  const { settings, slides, sectionsAbove, sectionsBelow, sections, showHero, heroLeads, filmLeads } =
+  const { settings, slides, sectionsAbove, sectionsBelow, sections, showHero, heroLeads, heroUnderHeader, filmLeads } =
     await homeLayout();
-  const imageryLeads = heroLeads || filmLeads;
+  /* The masthead floats over what opens the page: a banner run under it, or a full-screen film. */
+  const imageryLeads = (heroLeads && heroUnderHeader) || filmLeads;
 
   return (
     <div
@@ -96,7 +98,7 @@ export default async function HomePage() {
         </Suspense>
         <main>
           {/* With no banner or full-screen film leading the page, clear the 60px fixed masthead. */}
-          {!imageryLeads && <div className="h-[110px]" />}
+          {!imageryLeads && <div className={heroLeads ? "h-[60px]" : "h-[110px]"} />}
 
           {sectionsAbove.length > 0 && (
             <section>
@@ -112,6 +114,7 @@ export default async function HomePage() {
               autoplay={settings.heroAutoplay.on}
               seconds={settings.heroAutoplay.seconds}
               leadsPage={heroLeads}
+              underHeader={heroUnderHeader}
             />
           )}
 

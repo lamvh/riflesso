@@ -131,12 +131,14 @@ export function HomepageOutline({
   slides,
   heroShown,
   heroPosition,
+  heroUnderHeader,
 }: {
   blocks: Block[];
   albums: Album[];
   slides: Slide[];
   heroShown: boolean;
   heroPosition: number;
+  heroUnderHeader: boolean;
 }) {
   const visibleSlides = slides.filter((slide) => !slide.hidden && slide.src);
   const [blocksAbove, blocksBelow] = splitAroundHero(blocks, heroPosition);
@@ -145,7 +147,7 @@ export function HomepageOutline({
   const showHero = heroShown && visibleSlides.length > 0;
   const heroLeads = showHero && above.length === 0;
   const filmLeads = isFullscreen(above[0] ?? (showHero ? undefined : below[0]));
-  const imageryLeads = heroLeads || filmLeads;
+  const imageryLeads = (heroLeads && heroUnderHeader) || filmLeads;
   const first = visibleSlides[0];
 
   return (

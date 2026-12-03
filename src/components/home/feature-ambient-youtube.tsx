@@ -70,7 +70,12 @@ export function FeatureAmbientYoutube({
   }, [ambient, ready, play]);
 
   return (
-    <section ref={sectionRef} className={fullscreen ? "relative h-(--rfl-film-h)" : "rfl-reveal pt-[70px]"}>
+    <section
+      ref={sectionRef}
+      /* Full screen: the masthead turns transparent over it, here or further down the page. */
+      data-under-header={fullscreen || undefined}
+      className={fullscreen ? "relative h-(--rfl-film-h)" : "rfl-reveal pt-[70px]"}
+    >
       {!fullscreen && heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <div
         ref={frame}

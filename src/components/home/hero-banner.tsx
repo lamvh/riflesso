@@ -19,6 +19,12 @@ type HeroBannerProps = {
   seconds?: number;
   /** The banner opens the page, so its first frame is the LCP and loads first. Off when sections sit above it. */
   leadsPage?: boolean;
+  /**
+   * Runs under the fixed masthead, which turns transparent while the banner is
+   * beneath it. Off and opening the page: it starts below the 60px masthead, so
+   * it is one masthead shorter to still fit the screen.
+   */
+  underHeader?: boolean;
 };
 
 /** "Publication — Name, Name", leaving out whichever part is empty. */
@@ -61,6 +67,7 @@ export function HeroBanner({
   autoplay = false,
   seconds = DEFAULT_HERO_AUTOPLAY.seconds,
   leadsPage = true,
+  underHeader = true,
 }: HeroBannerProps) {
   const [active, setActive] = useState(0);
   /*
@@ -85,7 +92,11 @@ export function HeroBanner({
   useKeepThumbnailInView(thumbnailsRef, active);
 
   return (
-    <div ref={rootRef} className="flex h-svh flex-col">
+    <div
+      ref={rootRef}
+      data-under-header={underHeader || undefined}
+      className={`flex flex-col ${!underHeader && leadsPage ? "h-[calc(100svh-60px)]" : "h-svh"}`}
+    >
       {/* Slides are stacked and cross-faded; only the active one is focusable. */}
       <div className="relative w-full flex-grow overflow-hidden">
         {slides.map((slide, index) => {

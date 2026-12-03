@@ -27,6 +27,22 @@ const WORDMARK_HEIGHT = 20;
  */
 const SCROLL_THRESHOLD = 8;
 
+/** The masthead's height; imagery must cover it to float the bar. */
+const HEADER_HEIGHT = 60;
+
+/**
+ * Imagery marked `data-under-header` (a hero banner set to run under the
+ * masthead, a full-screen film) that currently fills the bar's strip at the
+ * top of the viewport, wherever it sits on the page.
+ */
+function imageryUnderBar() {
+  for (const element of document.querySelectorAll<HTMLElement>("[data-under-header]")) {
+    const { top, bottom } = element.getBoundingClientRect();
+    if (top <= 1 && bottom >= HEADER_HEIGHT) return true;
+  }
+  return false;
+}
+
 /**
  * Every animated property runs on one curve so the backdrop, the scrim, and the
  * text all land together. The easing is the same decelerating curve the rail
@@ -61,6 +77,8 @@ export function SiteHeader({
   const artistsActive = currentSection === "artists";
   const logo = isPublishableSrc(logoUrl) ? logoUrl : DEFAULT_LOGO_URL;
   const [scrolled, setScrolled] = useState(false);
+  /* Server render and first paint: trust the page; then measure what is under the bar. */
+  const [underImagery, setUnderImagery] = useState(overImagery);
   const [searching, setSearching] = useState(false);
 
   /* ⌘K / Ctrl+K anywhere, or "/" when not typing, opens Search. */
@@ -76,14 +94,17 @@ export function SiteHeader({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  /* The masthead floats over the hero at rest and only earns its paper backdrop
-     once content starts sliding underneath it. */
+  /* The masthead floats over imagery under it (the hero or a full-screen film,
+     at the top or further down) and earns its paper backdrop once anything
+     else slides underneath it. */
   useEffect(() => {
     let frame = 0;
 
     const measure = () => {
       frame = 0;
-      setScrolled(window.scrollY > SCROLL_THRESHOLD);
+      const past = window.scrollY > SCROLL_THRESHOLD;
+      setScrolled(past);
+      setUnderImagery((overImagery && !past) || imageryUnderBar());
     };
 
     /* Scroll fires many times between two paints. Coalescing to a single frame
@@ -96,23 +117,36 @@ export function SiteHeader({
     // Browsers restore the previous scroll position before this runs.
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [overImagery]);
 
-  /** Over a photograph with nothing scrolled under the bar yet. */
-  const floating = overImagery && !scrolled;
+  /** Over a photograph: transparent bar, white type. */
+  const floating = underImagery;
+  /** Paper slid under the bar: it takes its backdrop. */
+  const onPaper = scrolled && !floating;
 
   return (
     <header
       className={`fixed top-0 left-0 z-30 h-[60px] w-full transition-[background-color,box-shadow] ${EASING} ${
-        scrolled
+        onPaper
           ? "bg-paper shadow-[0_1px_0_rgba(0,0,0,0.07)]"
           : "bg-transparent shadow-none"
       }`}
     >
+      {/*
+       * Safari 26 ignores theme-color and tints its status bar from a fixed,
+       * full-width element at the top edge with a solid background (else the
+       * body's paper). While the bar floats over imagery this hairline gives it
+       * black, so the status bar reads with the photograph instead of white;
+       * on paper the bar's own paper backdrop takes over.
+       */}
+      {floating && <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 h-px bg-black" />}
+
       {/*
        * Hero frames run from near-black to blown-out white, so white type needs
        * a floor under it. This scrim is light enough to leave the photograph

@@ -71,6 +71,17 @@ export function HeroEditor({
             disabled={!bannerShown || slides.filter((entry) => !entry.hidden && entry.src).length < 2}
             onChange={onAutoplayChange}
           />
+          <span
+            className="flex items-center gap-[8px] font-sans text-[13px] font-medium text-body"
+            title="The masthead turns transparent over the banner, wherever it sits on the page. Off: it stays on paper above the banner."
+          >
+            Under header
+            <Switch
+              on={autoplay.underHeader}
+              label="Run the hero banner under the transparent masthead"
+              onClick={() => onAutoplayChange({ ...autoplay, underHeader: !autoplay.underHeader })}
+            />
+          </span>
           <span className="flex items-center gap-[8px] font-sans text-[13px] font-medium text-body">
             Show banner
             <Switch on={bannerShown} label="Show the hero banner" onClick={onToggleBanner} />

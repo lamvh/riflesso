@@ -1,5 +1,7 @@
 "use client";
 
+import { withHeroAutoplayDefaults } from "@/lib/content/hero-autoplay";
+
 import { useAdmin } from "../admin-store";
 import { HomepageOutline } from "../homepage-outline";
 import { SectionList } from "../section-list";
@@ -45,6 +47,7 @@ export function HomepageScreen() {
             slides={state.slides}
             heroShown={heroShown}
             heroPosition={state.settings.heroPosition}
+            heroUnderHeader={withHeroAutoplayDefaults(state.settings.heroAutoplay).underHeader}
           />
         </Panel>
       </aside>
