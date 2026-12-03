@@ -158,6 +158,21 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
             : "off — the film keeps its own frame within the page"}
         </span>
       </div>
+      {block.fullscreen && (
+        <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+          <Switch
+            on={block.scrollPast === true}
+            label={`Scroll past ${block.label || "the video section"} in one go`}
+            onClick={() => dispatch({ type: "block/setScrollPast", index, scrollPast: !block.scrollPast })}
+          />
+          <span className="font-sans text-[12px] text-graphite">Scroll past in one go</span>
+          <span className="font-sans text-[12px] text-subtle">
+            {block.scrollPast
+              ? "when it opens the page, a light scroll glides to the next section (and back up to the top)"
+              : "off — the page scrolls freely past the film"}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

@@ -245,6 +245,14 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
       );
     }
 
+    case "block/setScrollPast": {
+      const block: Block = state.blocks[action.index];
+      return note(
+        { ...state, blocks: patchAt(state.blocks, action.index, { scrollPast: action.scrollPast }) },
+        `${block.label || "Video section"}: scroll past in one go ${action.scrollPast ? "on" : "off"}`,
+      );
+    }
+
     case "block/setFullscreen": {
       const block: Block = state.blocks[action.index];
       return note(

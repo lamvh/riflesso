@@ -71,6 +71,8 @@ export type SiteAction =
   | { type: "block/setAutoplay"; index: number; autoplay: boolean }
   /** A Video section fills the whole screen (and so autoplays). */
   | { type: "block/setFullscreen"; index: number; fullscreen: boolean }
+  /** A full-screen Video section opening the page is scrolled past in one go. */
+  | { type: "block/setScrollPast"; index: number; scrollPast: boolean }
   /** Drag-and-drop: move one row of an ordered list to a new position. */
   | { type: "list/reorder"; list: ReorderableList; from: number; to: number }
   /** A stored file was re-uploaded: point every use of `key` at `url`. */

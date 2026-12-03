@@ -107,6 +107,8 @@ export function toPublishPayload(content: SiteContent) {
       poster_position: (block.posterPos ?? "").trim(),
       autoplay: block.autoplay === true || block.fullscreen === true,
       fullscreen: block.fullscreen === true,
+      /* Only a full-screen film can be scrolled past in one go. */
+      scroll_past: block.fullscreen === true && block.scrollPast === true,
     })),
   };
 }

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { optimizedImgProps } from "@/lib/optimized-img-props";
 
 import { SectionHeading } from "./section-heading";
+import { useScrollPastSection } from "./use-scroll-past-section";
 import { useVideoAutoplay } from "./use-video-autoplay";
 
 /**
@@ -29,13 +30,18 @@ export function FeatureAmbientVideo({
   poster,
   posterPos,
   fullscreen = false,
+  scrollPast = false,
 }: {
   heading: string;
   src: string;
   poster: string;
   posterPos: string;
   fullscreen?: boolean;
+  /** Full screen and opening the page: a light scroll glides past it. */
+  scrollPast?: boolean;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  useScrollPastSection(sectionRef, fullscreen && scrollPast);
   const video = useRef<HTMLVideoElement>(null);
   /** The first frame has played, so the still can go. */
   const [started, setStarted] = useState(false);
@@ -55,7 +61,7 @@ export function FeatureAmbientVideo({
   }, [play]);
 
   return (
-    <section className={fullscreen ? "relative h-svh" : "rfl-reveal pt-[70px]"}>
+    <section ref={sectionRef} className={fullscreen ? "relative h-svh" : "rfl-reveal pt-[70px]"}>
       {!fullscreen && heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <div
         ref={frame}

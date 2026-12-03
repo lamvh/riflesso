@@ -40,6 +40,7 @@ export function HomeSection({ section, opensPage = false }: { section: HomeSecti
           poster={section.poster}
           posterPos={section.posterPos}
           fullscreen={section.fullscreen}
+          scrollPast={section.scrollPast && opensPage}
         />
       ) : (
         <FeatureVideo heading={section.heading} src={section.src} poster={section.poster} posterPos={section.posterPos} />
@@ -53,6 +54,7 @@ export function HomeSection({ section, opensPage = false }: { section: HomeSecti
           poster={section.poster}
           posterPos={section.posterPos}
           fullscreen={section.fullscreen}
+          scrollPast={section.scrollPast && opensPage}
         />
       ) : (
         <FeatureYoutubeVideo

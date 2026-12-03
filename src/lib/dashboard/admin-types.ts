@@ -106,6 +106,11 @@ export type Block = {
    * Absent (content from before the option) means off.
    */
   fullscreen?: boolean;
+  /**
+   * A full-screen Video section that opens the page is left in one go: a light
+   * scroll glides to the next section (and back up to the top). Absent = off.
+   */
+  scrollPast?: boolean;
 };
 
 /**

@@ -132,6 +132,8 @@ export function findPublishProblem(input: unknown): string | null {
   if (badAutoplay) return `${text(badAutoplay.label) || "Video section"}: malformed autoplay setting`;
   const badFullscreen = blocks.find((block) => block.fullscreen !== undefined && typeof block.fullscreen !== "boolean");
   if (badFullscreen) return `${text(badFullscreen.label) || "Video section"}: malformed full-screen setting`;
+  const badScrollPast = blocks.find((block) => block.scrollPast !== undefined && typeof block.scrollPast !== "boolean");
+  if (badScrollPast) return `${text(badScrollPast.label) || "Video section"}: malformed scroll setting`;
 
   const seo = withSeoDefaults(settings.seo);
   const sources = [

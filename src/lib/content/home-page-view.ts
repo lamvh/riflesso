@@ -59,6 +59,7 @@ export type HomeSectionView =
       posterPos: string;
       autoplay: boolean;
       fullscreen: boolean;
+      scrollPast: boolean;
     }
   | {
       layout: "youtube";
@@ -70,6 +71,7 @@ export type HomeSectionView =
       posterPos: string;
       autoplay: boolean;
       fullscreen: boolean;
+      scrollPast: boolean;
     };
 
 /** Switched-on sections, top to bottom, with the albums each one shows. */
@@ -101,12 +103,13 @@ export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSection
       /* Full screen is a muted, looping backdrop, so it always autoplays. */
       const fullscreen = block.fullscreen === true;
       const autoplay = block.autoplay === true || fullscreen;
+      const scrollPast = fullscreen && true; // TEMP-TEST
       if (videoId) {
         const startSeconds = youtubeStartSeconds(block.image);
-        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos, autoplay, fullscreen }];
+        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos, autoplay, fullscreen, scrollPast }];
       }
       return isVideoSrc(block.image)
-        ? [{ layout: "video", key, heading: block.label, src: block.image, poster, posterPos, autoplay, fullscreen }]
+        ? [{ layout: "video", key, heading: block.label, src: block.image, poster, posterPos, autoplay, fullscreen, scrollPast }]
         : [];
     }
 

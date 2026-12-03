@@ -127,6 +127,17 @@ export async function publishSiteContent(
     }
   }
 
+  /* Before the scroll-past migration the publish function drops the option. */
+  if (content.blocks.some((block) => block.fullscreen && block.scrollPast)) {
+    const probe = await client.from("home_sections").select("scroll_past").limit(1);
+    if (probe.error) {
+      return {
+        ok: false,
+        error: `Scrolling past the film in one go needs the database migration 20261203020000_add_home_video_scroll_past.sql — back up, run it, then publish again (${probe.error.message})`,
+      };
+    }
+  }
+
   /* Before the hero position migration the publish function drops it: the banner would snap back to the top. */
   if (withHeroPositionDefaults(content.settings.heroPosition) > 0) {
     const probe = await client.from("site_settings").select("hero_position").limit(1);

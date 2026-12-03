@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { commandYoutubePlayer, youtubeEmbedUrl, youtubeThumbnailUrls } from "@/lib/youtube-video";
 
 import { SectionHeading } from "./section-heading";
+import { useScrollPastSection } from "./use-scroll-past-section";
 import { useVideoAutoplay } from "./use-video-autoplay";
 import { VideoPosterButton } from "./video-poster-button";
 
@@ -35,6 +36,7 @@ export function FeatureAmbientYoutube({
   poster,
   posterPos,
   fullscreen = false,
+  scrollPast = false,
 }: {
   heading: string;
   videoId: string;
@@ -42,7 +44,11 @@ export function FeatureAmbientYoutube({
   poster: string;
   posterPos: string;
   fullscreen?: boolean;
+  /** Full screen and opening the page: a light scroll glides past it. */
+  scrollPast?: boolean;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  useScrollPastSection(sectionRef, fullscreen && scrollPast);
   /** The muted player has been put in (stays in once there). */
   const [ambient, setAmbient] = useState(false);
   /** The player has loaded, so the still can go. */
@@ -63,7 +69,7 @@ export function FeatureAmbientYoutube({
   }, [ambient, ready, play]);
 
   return (
-    <section className={fullscreen ? "relative h-svh" : "rfl-reveal pt-[70px]"}>
+    <section ref={sectionRef} className={fullscreen ? "relative h-svh" : "rfl-reveal pt-[70px]"}>
       {!fullscreen && heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <div
         ref={frame}
