@@ -139,8 +139,10 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
         <span className="font-sans text-[12px] text-graphite">Autoplay</span>
         <span className="font-sans text-[12px] text-subtle">
           {block.autoplay
-            ? "plays muted and looping while on screen; visitors turn the sound on"
-            : "off — the visitor presses play"}
+            ? youtubeVideoId(block.image)
+              ? "video only, edge to edge — muted, looping, no controls (YouTube still shows its title and logo at moments)"
+              : "video only, edge to edge — muted, looping, no controls, plays while on screen"
+            : "off — a player the visitor presses play on, with sound"}
         </span>
       </div>
       <div className="flex flex-wrap gap-x-[12px] gap-y-[4px]">

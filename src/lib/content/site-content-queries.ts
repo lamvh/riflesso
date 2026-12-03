@@ -1,6 +1,7 @@
 import "server-only";
 
 import { withHeroAutoplayDefaults } from "./hero-autoplay";
+import { withHeroPositionDefaults } from "./home-hero-position";
 import { withPolicyDefaults } from "./site-policy";
 import { withSeoDefaults } from "./site-seo";
 
@@ -110,6 +111,8 @@ type SettingsRow = {
   seo?: unknown;
   /** Absent until the hero autoplay migration has run. */
   hero_autoplay?: unknown;
+  /** Absent until the hero position migration has run. */
+  hero_position?: unknown;
   /** Absent until the policy migration has run. */
   policy?: unknown;
   logo: AssetRef;
@@ -168,6 +171,7 @@ export async function querySettings(
       hiddenParts: settings.hidden_parts ?? [],
       seo: withSeoDefaults(settings.seo),
       heroAutoplay: withHeroAutoplayDefaults(settings.hero_autoplay),
+      heroPosition: withHeroPositionDefaults(settings.hero_position),
       policy: withPolicyDefaults(settings.policy),
     },
   };

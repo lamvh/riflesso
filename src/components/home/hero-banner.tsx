@@ -17,6 +17,8 @@ type HeroBannerProps = {
   autoplay?: boolean;
   /** Seconds per slide while autoplaying. */
   seconds?: number;
+  /** The banner opens the page, so its first frame is the LCP and loads first. Off when sections sit above it. */
+  leadsPage?: boolean;
 };
 
 /** "Publication — Name, Name", leaving out whichever part is empty. */
@@ -54,7 +56,12 @@ function afterLoadIdle(work: () => void) {
   };
 }
 
-export function HeroBanner({ slides, autoplay = false, seconds = DEFAULT_HERO_AUTOPLAY.seconds }: HeroBannerProps) {
+export function HeroBanner({
+  slides,
+  autoplay = false,
+  seconds = DEFAULT_HERO_AUTOPLAY.seconds,
+  leadsPage = true,
+}: HeroBannerProps) {
   const [active, setActive] = useState(0);
   /*
    * Only the first slide's full-screen frame loads with the page. The others
@@ -108,8 +115,8 @@ export function HeroBanner({ slides, autoplay = false, seconds = DEFAULT_HERO_AU
                   src={slide.src}
                   alt={slideLabel(slide)}
                   fill
-                  priority={index === 0}
-                  fetchPriority={index === 0 ? "high" : "auto"}
+                  priority={leadsPage && index === 0}
+                  fetchPriority={leadsPage && index === 0 ? "high" : "auto"}
                   sizes="100vw"
                   draggable={false}
                   unoptimized={!canOptimizeImage(slide.src)}

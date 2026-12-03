@@ -18,12 +18,15 @@ const SIZES = "calc(100vw - 40px)";
  * `fill` lays the still over a box the parent sizes (the 16:9 YouTube frame);
  * otherwise the still sets the height from its own ratio. `position` is the
  * editor's focus (CSS object-position) for whatever the frame crops away; it
- * applies to the first source only, the editor's own still.
+ * applies to the first source only, the editor's own still. `stillOnly`
+ * draws the still without the play button and ignores clicks (an autoplaying
+ * section, while its player loads).
  */
 export function VideoPosterButton({
   src,
   fallbacks = [],
   position = "",
+  stillOnly = false,
   title,
   fill,
   onPlay,
@@ -31,6 +34,7 @@ export function VideoPosterButton({
   src: string;
   fallbacks?: string[];
   position?: string;
+  stillOnly?: boolean;
   title: string;
   fill: boolean;
   onPlay: () => void;
@@ -43,9 +47,10 @@ export function VideoPosterButton({
   return (
     <button
       type="button"
-      onClick={onPlay}
-      aria-label={`Play ${title}`}
-      className={`group block w-full cursor-pointer bg-black ${fill ? "absolute inset-0" : "relative"}`}
+      onClick={stillOnly ? undefined : onPlay}
+      disabled={stillOnly}
+      aria-label={stillOnly ? title : `Play ${title}`}
+      className={`group block w-full bg-black ${stillOnly ? "cursor-default" : "cursor-pointer"} ${fill ? "absolute inset-0" : "relative"}`}
     >
       {current && (
         <img
@@ -68,6 +73,7 @@ export function VideoPosterButton({
       {!current && !fill && <span className="block aspect-video w-full" />}
       <span
         aria-hidden="true"
+        hidden={stillOnly}
         className="absolute top-1/2 left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white transition-transform group-hover:scale-105"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">

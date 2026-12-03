@@ -34,6 +34,8 @@ export type SiteSettings = {
   seo: SiteSeo;
   /** Whether the hero banner advances on its own; see hero-autoplay.ts. */
   heroAutoplay: HeroAutoplay;
+  /** Homepage sections above the hero banner; see home-hero-position.ts. */
+  heroPosition: number;
   /** The /policy page; see site-policy.ts. */
   policy: SitePolicy;
 };

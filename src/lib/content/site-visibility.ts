@@ -1,4 +1,5 @@
 import { withHeroAutoplayDefaults } from "./hero-autoplay";
+import { withHeroPositionDefaults } from "./home-hero-position";
 import { withPolicyDefaults } from "./site-policy";
 import { withSeoDefaults } from "./site-seo";
 import type { SiteContent, SiteSettings } from "./site-content-types";
@@ -53,6 +54,8 @@ export function withVisibilityDefaults(content: SiteContent): SiteContent {
       seo: withSeoDefaults(content.settings.seo),
       /* ...and hero autoplay. */
       heroAutoplay: withHeroAutoplayDefaults(content.settings.heroAutoplay),
+      /* ...and the hero banner's place among the sections. */
+      heroPosition: withHeroPositionDefaults(content.settings.heroPosition),
       /* ...and the policy page. */
       policy: withPolicyDefaults(content.settings.policy),
       socialLinks: content.settings.socialLinks.map((link) => ({ ...link, hidden: link.hidden ?? false })),

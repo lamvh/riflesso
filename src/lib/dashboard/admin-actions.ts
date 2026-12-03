@@ -55,7 +55,8 @@ export type SiteAction =
   | { type: "block/setImage"; index: number; image: string }
   /** Which album a Full-bleed section fronts; null = the first of its kind. */
   | { type: "block/setAlbum"; index: number; albumId: string | null }
-  | { type: "block/move"; index: number; delta: number }
+  /** Move a row of the sections list with the hero banner slotted in (drag or arrows). */
+  | { type: "home/reorder"; from: number; to: number }
   /** Video sections are the only ones editors add, name and remove themselves. */
   | { type: "block/addVideo" }
   | { type: "block/rename"; index: number; label: string }

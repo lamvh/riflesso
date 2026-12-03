@@ -43,6 +43,7 @@ const seedSettings = (): SiteSettings => ({
   hiddenParts: [],
   seo: blankSeo(),
   heroAutoplay: { ...DEFAULT_HERO_AUTOPLAY },
+  heroPosition: 0,
   policy: { ...DEFAULT_POLICY },
 });
 

@@ -59,9 +59,11 @@ export function youtubeStartSeconds(link: string): number {
 
 /**
  * Privacy-enhanced embed: no YouTube cookies until the player is shown.
- * `ambient` is the autoplaying form: muted (browsers allow nothing else),
- * looping (a one-video playlist is how YouTube loops), and scriptable so the
- * page can pause it when it scrolls away.
+ * `ambient` is the autoplaying background form: muted (browsers allow
+ * nothing else), looping (a one-video playlist is how YouTube loops), no
+ * controls, keyboard or annotations, and scriptable so the page can pause it
+ * when it scrolls away. YouTube still shows its title and logo at moments
+ * (on load, when paused); its terms don't allow covering them.
  */
 export function youtubeEmbedUrl(id: string, startSeconds = 0, { ambient = false } = {}): string {
   const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1" });
@@ -71,6 +73,9 @@ export function youtubeEmbedUrl(id: string, startSeconds = 0, { ambient = false 
     params.set("loop", "1");
     params.set("playlist", id);
     params.set("enablejsapi", "1");
+    params.set("controls", "0");
+    params.set("disablekb", "1");
+    params.set("iv_load_policy", "3");
   }
   return `https://www.youtube-nocookie.com/embed/${id}?${params}`;
 }

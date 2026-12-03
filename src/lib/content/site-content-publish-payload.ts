@@ -1,4 +1,5 @@
 import { withHeroAutoplayDefaults } from "./hero-autoplay";
+import { withHeroPositionDefaults } from "./home-hero-position";
 import { withPolicyDefaults } from "./site-policy";
 import { withSeoDefaults } from "./site-seo";
 import { isVideoSrc } from "@/lib/media-src";
@@ -25,6 +26,7 @@ export function toPublishPayload(content: SiteContent) {
       hidden_parts: settings.hiddenParts,
       seo: withSeoDefaults(settings.seo),
       hero_autoplay: withHeroAutoplayDefaults(settings.heroAutoplay),
+      hero_position: withHeroPositionDefaults(settings.heroPosition),
       policy: withPolicyDefaults(settings.policy),
       about_paragraphs: trimmed(settings.aboutParagraphs),
       social_links: settings.socialLinks

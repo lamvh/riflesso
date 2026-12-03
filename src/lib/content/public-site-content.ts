@@ -19,6 +19,7 @@ import {
 } from "./site-content-queries";
 import { seedSiteContent } from "./site-content-seed";
 import { withHeroAutoplayDefaults } from "./hero-autoplay";
+import { withHeroPositionDefaults } from "./home-hero-position";
 import { withPolicyDefaults } from "./site-policy";
 import { withSeoDefaults } from "./site-seo";
 import { shownOnly } from "./site-visibility";
@@ -80,6 +81,7 @@ const visibleSettings = (settings: SiteSettings): SiteSettings => ({
   hiddenParts: settings.hiddenParts ?? [],
   seo: withSeoDefaults(settings.seo),
   heroAutoplay: withHeroAutoplayDefaults(settings.heroAutoplay),
+  heroPosition: withHeroPositionDefaults(settings.heroPosition),
   policy: withPolicyDefaults(settings.policy),
 });
 
@@ -99,6 +101,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     hiddenParts: settings.hiddenParts ?? [],
     seo: withSeoDefaults(settings.seo),
     heroAutoplay: withHeroAutoplayDefaults(settings.heroAutoplay),
+    heroPosition: withHeroPositionDefaults(settings.heroPosition),
     policy: withPolicyDefaults(settings.policy),
   };
 });

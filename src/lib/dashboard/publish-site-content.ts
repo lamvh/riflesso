@@ -13,6 +13,7 @@ import {
 import { findPublishProblem } from "@/lib/content/site-content-validation";
 import { serviceRoleClient } from "@/lib/supabase/supabase-clients";
 
+import { withHeroPositionDefaults } from "@/lib/content/home-hero-position";
 import { seoIsUsed, withSeoDefaults } from "@/lib/content/site-seo";
 
 import type { SaveLog } from "./content-history-types";
@@ -115,7 +116,18 @@ export async function publishSiteContent(
     }
   }
 
-  await bestEffort("snapshot", () => snapshotBeforeSave(client, expectedRevision));
+  /* Before the hero position migration the publish function drops it: the banner would snap back to the top. */
+  if (withHeroPositionDefaults(content.settings.heroPosition) > 0) {
+    const probe = await client.from("site_settings").select("hero_position").limit(1);
+    if (probe.error) {
+      return {
+        ok: false,
+        error: `Moving the hero banner needs the database migration 20261203000000_add_home_hero_position.sql — back up, run it, then publish again (${probe.error.message})`,
+      };
+    }
+  }
+
+  await bestEffort("snapshot",() => snapshotBeforeSave(client, expectedRevision));
 
   const { data, error } = await client.rpc("publish_site_content", {
     p_content: toPublishPayload(content),

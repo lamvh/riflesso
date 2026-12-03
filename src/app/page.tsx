@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 
-import { FeatureAnniversary, FeatureEditorial } from "@/components/home/feature-blocks";
-import { FeatureVideo } from "@/components/home/feature-video";
-import { FeatureYoutubeVideo } from "@/components/home/feature-youtube-video";
 import { HeroBanner } from "@/components/home/hero-banner";
-import { MediaRail } from "@/components/home/media-rail";
+import { HomeSection } from "@/components/home/home-section";
 import { WorkDeepLink, type DeepLinkWork } from "@/components/home/work-deep-link";
 import { WorkDetailProvider } from "@/components/home/work-detail-context";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { splitAroundHero } from "@/lib/content/home-hero-position";
 import { buildHomeSections, toHeroSlides } from "@/lib/content/home-page-view";
 import { getHomeContent, getSiteSettings } from "@/lib/content/public-site-content";
 import { isPartShown } from "@/lib/content/site-visibility";
@@ -43,9 +41,15 @@ export function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const [settings, home] = await Promise.all([getSiteSettings(), getHomeContent()]);
   const slides = toHeroSlides(home.slides);
-  const sections = buildHomeSections(home.blocks, home.albums);
+  /* The banner sits where the dashboard put it among the sections (0 = top). */
+  const [blocksAbove, blocksBelow] = splitAroundHero(home.blocks, settings.heroPosition);
+  const sectionsAbove = buildHomeSections(blocksAbove, home.albums);
+  const sectionsBelow = buildHomeSections(blocksBelow, home.albums);
+  const sections = [...sectionsAbove, ...sectionsBelow];
   /* Hidden banner, or every slide hidden: the page opens on paper instead. */
   const showHero = isPartShown(settings, "home:hero") && slides.length > 0;
+  /* The masthead floats over the banner only when the banner opens the page. */
+  const heroLeads = showHero && sectionsAbove.length === 0;
 
   return (
     <div
@@ -53,7 +57,7 @@ export default async function HomePage() {
       style={displayVars}
     >
       <SiteHeader
-        overImagery={showHero}
+        overImagery={heroLeads}
         logoUrl={settings.logoUrl}
         logoAlt={settings.logoAlt}
         showArtists={isPartShown(settings, "page:artists")}
@@ -64,74 +68,35 @@ export default async function HomePage() {
           <WorkDeepLink works={deepLinkWorks(sections)} />
         </Suspense>
         <main>
-          {showHero ? (
+          {/* With no banner leading the page, clear the 60px fixed masthead. */}
+          {!heroLeads && <div className="h-[110px]" />}
+
+          {sectionsAbove.length > 0 && (
+            <section>
+              {sectionsAbove.map((section, index) => (
+                <HomeSection key={section.key} section={section} opensPage={index === 0} />
+              ))}
+            </section>
+          )}
+
+          {showHero && (
             <HeroBanner
               slides={slides}
               autoplay={settings.heroAutoplay.on}
               seconds={settings.heroAutoplay.seconds}
+              leadsPage={heroLeads}
             />
-          ) : (
-            /* Clears the 60px fixed masthead. */
-            <div className="h-[110px]" />
           )}
 
           <section>
-            {sections.map((section, index) => {
-              switch (section.layout) {
-                case "rail":
-                  /* No category: New Signs cards go to the directory, not a gallery. */
-                  return (
-                    <MediaRail
-                      key={section.key}
-                      heading={section.heading}
-                      items={section.items}
-                      category={section.category}
-                      /* With no hero the first rail is what the page opens on. */
-                      eagerCount={!showHero && index === 0 ? 4 : 0}
-                    />
-                  );
-                case "feature":
-                  return (
-                    <FeatureEditorial
-                      key={section.key}
-                      heading={section.heading}
-                      item={section.item}
-                      section={section.section}
-                    />
-                  );
-                case "banner":
-                  return (
-                    <FeatureAnniversary
-                      key={section.key}
-                      heading={section.heading}
-                      src={section.src}
-                    />
-                  );
-                case "video":
-                  return (
-                    <FeatureVideo
-                      key={section.key}
-                      heading={section.heading}
-                      src={section.src}
-                      poster={section.poster}
-                      posterPos={section.posterPos}
-                      autoplay={section.autoplay}
-                    />
-                  );
-                case "youtube":
-                  return (
-                    <FeatureYoutubeVideo
-                      key={section.key}
-                      heading={section.heading}
-                      videoId={section.videoId}
-                      startSeconds={section.startSeconds}
-                      poster={section.poster}
-                      posterPos={section.posterPos}
-                      autoplay={section.autoplay}
-                    />
-                  );
-              }
-            })}
+            {sectionsBelow.map((section, index) => (
+              <HomeSection
+                key={section.key}
+                section={section}
+                /* With no hero and nothing above, the first section is what the page opens on. */
+                opensPage={!showHero && sectionsAbove.length === 0 && index === 0}
+              />
+            ))}
           </section>
         </main>
       </WorkDetailProvider>

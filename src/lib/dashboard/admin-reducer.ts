@@ -1,3 +1,4 @@
+import { clampHeroPosition, moveInHomeOrder } from "@/lib/content/home-hero-position";
 import { pickSiteContent } from "@/lib/content/site-content-types";
 import { withVisibilityDefaults } from "@/lib/content/site-visibility";
 
@@ -173,8 +174,15 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
       return state;
     }
 
-    case "block/move":
-      return { ...state, blocks: swap(state.blocks, action.index, action.delta) };
+    case "home/reorder": {
+      const { sections, heroPosition } = moveInHomeOrder(
+        state.blocks,
+        state.settings.heroPosition,
+        action.from,
+        action.to,
+      );
+      return { ...state, blocks: sections, settings: { ...state.settings, heroPosition } };
+    }
 
     case "block/addVideo":
       return note(
@@ -222,8 +230,11 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
 
     case "block/remove": {
       const block: Block = state.blocks[action.index];
+      /* A section taken from above the banner must not pull a section below it up past it. */
+      const position = clampHeroPosition(state.settings.heroPosition, state.blocks.length);
+      const heroPosition = action.index < position ? position - 1 : position;
       return note(
-        { ...state, blocks: dropAt(state.blocks, action.index) },
+        { ...state, blocks: dropAt(state.blocks, action.index), settings: { ...state.settings, heroPosition } },
         `${block.label || "Video section"} removed from the homepage`,
       );
     }

@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
+
+import { HERO_ROW_ID, clampHeroPosition, homeOrderIds } from "@/lib/content/home-hero-position";
 
 import type { AdminAction } from "@/lib/dashboard/admin-reducer";
 import type { Album, Block } from "@/lib/dashboard/admin-types";
@@ -11,6 +14,7 @@ import { ArrowDownIcon, ArrowUpIcon } from "./ui/icons";
 import { MediaDropZone } from "./ui/media-drop-zone";
 import { MediaLibraryButton } from "./ui/media-library-picker";
 import { Panel } from "./ui/panel";
+import { SectionListHeroRow } from "./section-list-hero-row";
 import { SectionAlbumStrip, sectionAlbums, onHomepage } from "./section-album-strip";
 import { SectionVideoControls, SectionVideoPreview } from "./section-video-controls";
 import { NameInput, SelectField } from "./ui/fields";
@@ -36,13 +40,38 @@ const describe = (block: Block) => {
 export function SectionList({
   blocks,
   albums,
+  heroPosition,
+  heroShown,
+  heroSlideCount,
+  onToggleHero,
   dispatch,
 }: {
   blocks: Block[];
   albums: Album[];
+  /** Sections above the hero banner; see home-hero-position.ts. */
+  heroPosition: number;
+  heroShown: boolean;
+  heroSlideCount: number;
+  onToggleHero: () => void;
   dispatch: (action: AdminAction) => void;
 }) {
   const live = blocks.filter((block) => block.on).length;
+  /* The banner is a row of this list too, so every row has a place in the combined order. */
+  const heroRow = clampHeroPosition(heroPosition, blocks.length);
+  const rowOf = (index: number) => (index < heroRow ? index : index + 1);
+  const lastRow = blocks.length;
+  const moveRow = (from: number, delta: number) => dispatch({ type: "home/reorder", from, to: from + delta });
+  const heroItem = (
+    <SectionListHeroRow
+      key={HERO_ROW_ID}
+      shown={heroShown}
+      slideCount={heroSlideCount}
+      canMoveUp={heroRow > 0}
+      canMoveDown={heroRow < lastRow}
+      onToggle={onToggleHero}
+      onMove={(delta) => moveRow(heroRow, delta)}
+    />
+  );
   const setImage = (index: number, image: string) => dispatch({ type: "block/setImage", index, image });
 
   return (
@@ -66,13 +95,14 @@ export function SectionList({
       bodyClassName=""
     >
       <SortableList
-        ids={blocks.map((block) => block.id)}
-        onReorder={(from, to) => dispatch({ type: "list/reorder", list: "blocks", from, to })}
+        ids={homeOrderIds(blocks.map((block) => block.id), heroRow)}
+        onReorder={(from, to) => dispatch({ type: "home/reorder", from, to })}
       >
       <ul>
+        {heroRow === 0 && heroItem}
         {blocks.map((block, index) => (
+          <Fragment key={block.id}>
           <SortableItem
-            key={block.id}
             id={block.id}
             className={`flex items-center gap-[12px] border-b border-line px-[12px] py-[12px] last:border-b-0 ${
               block.on ? "bg-paper" : "bg-hover"
@@ -171,15 +201,15 @@ export function SectionList({
             <div className="flex shrink-0">
               <IconButton
                 label={`Move ${block.label} up`}
-                disabled={index === 0}
-                onClick={() => dispatch({ type: "block/move", index, delta: -1 })}
+                disabled={rowOf(index) === 0}
+                onClick={() => moveRow(rowOf(index), -1)}
               >
                 <ArrowUpIcon />
               </IconButton>
               <IconButton
                 label={`Move ${block.label} down`}
-                disabled={index === blocks.length - 1}
-                onClick={() => dispatch({ type: "block/move", index, delta: 1 })}
+                disabled={rowOf(index) === lastRow}
+                onClick={() => moveRow(rowOf(index), 1)}
               >
                 <ArrowDownIcon />
               </IconButton>
@@ -187,6 +217,8 @@ export function SectionList({
             </>
             )}
           </SortableItem>
+          {index === heroRow - 1 && heroItem}
+          </Fragment>
         ))}
       </ul>
       </SortableList>

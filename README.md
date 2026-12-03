@@ -375,11 +375,16 @@ src/
     `home_sections.poster_position` — cần migration
     `20261201000000_add_home_video_display_options.sql`
     (`section-video-poster-focus.tsx`, dùng chung `focus-point-picker.tsx` với hero).
-  - **Autoplay** (công tắc, mặc định tắt) — video tự phát **không tiếng** (trình
-    duyệt chỉ cho phép vậy), lặp lại, khi ≥50% section trong màn hình; cuộn đi thì
-    tạm dừng. YouTube chỉ tải player khi cuộn tới lần đầu. Người xem bật tiếng bằng
-    controls / bấm poster. `prefers-reduced-motion` thì giữ bấm-để-phát.
-    Lưu `home_sections.autoplay` — cùng migration trên (`use-video-autoplay.ts`).
+  - **Autoplay** (công tắc, mặc định tắt) — section thành video thuần tuý **tràn
+    viền**: không gutter, không controls, không nút play; tự phát **không tiếng**
+    (trình duyệt chỉ cho phép vậy), lặp lại, khi ≥50% section trong màn hình, cuộn
+    đi thì tạm dừng. Poster (theo focus đã chọn) che tới khi frame đầu chạy.
+    File mp4/webm: sạch hoàn toàn (`feature-ambient-video.tsx`). YouTube: khung 16:9
+    tràn viền, `controls=0`, không click xuyên được, nhưng YouTube vẫn hiện tiêu đề /
+    logo lúc tải và lúc dừng — điều khoản không cho che (`feature-ambient-youtube.tsx`);
+    player chỉ tải khi cuộn tới lần đầu. `prefers-reduced-motion`: chỉ hiện poster
+    (YouTube: bấm để phát có tiếng). Lưu `home_sections.autoplay` — cùng migration
+    trên (`use-video-autoplay.ts`). Tắt Autoplay: player bấm-để-phát như cũ.
 
   Chưa có nguồn thì section không hiện. Thêm được nhiều section video; **Delete section** để xoá.
 - **Policy** (`/policy`, `src/app/policy/page.tsx`) — một trang gồm Privacy,
