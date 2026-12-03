@@ -4,10 +4,14 @@ import { HERO_AUTOPLAY_LIMITS, type HeroAutoplay } from "@/lib/content/hero-auto
 
 import { Switch } from "./ui/controls";
 
+const PAUSE_NOTE =
+  "Pauses while the thumbnails are hovered, the tab is in the background or the banner is scrolled away; off for visitors who prefer reduced motion.";
+
 /**
- * Auto scroll for the hero banner: on/off and seconds per slide. On the site
- * it holds while the tab is in the background, the banner is scrolled away,
- * the thumbnails are hovered, or the visitor prefers reduced motion.
+ * Auto scroll for the hero banner: on/off and seconds per slide, on one compact
+ * line. On the site it holds while the tab is in the background, the banner is
+ * scrolled away, the thumbnails are hovered, or the visitor prefers reduced
+ * motion; that note is on hover so the line stays quiet.
  */
 export function HeroAutoplayControl({
   value,
@@ -20,8 +24,8 @@ export function HeroAutoplayControl({
   onChange: (next: HeroAutoplay) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-[18px] gap-y-[10px] rounded-[6px] border border-line px-[12px] py-[10px]">
-      <span className="flex items-center gap-[8px] font-sans text-[14px] font-bold">
+    <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[6px] font-sans text-[13px]" title={PAUSE_NOTE}>
+      <span className="flex items-center gap-[8px] font-medium text-body">
         Auto scroll
         <Switch
           on={value.on}
@@ -29,12 +33,8 @@ export function HeroAutoplayControl({
           onClick={() => onChange({ ...value, on: !value.on })}
         />
       </span>
-      <label
-        className={`flex min-w-[220px] flex-1 items-center gap-[10px] font-sans text-[13px] text-graphite ${
-          value.on ? "" : "opacity-50"
-        }`}
-      >
-        Every
+      <label className={`flex items-center gap-[8px] text-graphite ${value.on ? "" : "opacity-50"}`}>
+        every
         <input
           type="range"
           min={HERO_AUTOPLAY_LIMITS.min}
@@ -44,15 +44,11 @@ export function HeroAutoplayControl({
           disabled={!value.on}
           aria-label="Seconds per slide"
           onChange={(event) => onChange({ ...value, seconds: Number(event.target.value) })}
-          className="min-w-0 flex-1 accent-[var(--color-ink)]"
+          className="w-[120px] accent-[var(--color-ink)]"
         />
-        <span className="w-[28px] text-right font-medium text-ink tabular-nums">{value.seconds}s</span>
+        <span className="w-[28px] font-medium text-ink tabular-nums">{value.seconds}s</span>
       </label>
-      <p className="w-full font-sans text-[12px] leading-[140%] text-subtle">
-        {disabled
-          ? "Needs the banner showing with at least two slides."
-          : "Pauses while the thumbnails are hovered, the tab is in the background or the banner is scrolled away; off for visitors who prefer reduced motion."}
-      </p>
+      {disabled && <span className="text-[12px] text-subtle">Needs the banner on and two slides</span>}
     </div>
   );
 }

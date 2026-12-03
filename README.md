@@ -519,7 +519,7 @@ dữ liệu (`src/lib/content/site-visibility.ts`):
 | --- | --- |
 | Trang Artists / About / Contact (trả 404, rời menu và footer) | Site settings → Visibility; riêng Artists còn có nút con mắt ngay cạnh mục Artists ở sidebar |
 | Hero banner, copy About, contact grid trên About, cột social link | Site settings → Visibility (hero cũng có công tắc ở Homepage) |
-| Từng hero slide | Homepage → Hero banner → "Show this slide" |
+| Từng hero slide | Homepage → Hero banner → công tắc "Show" trên thanh của slide |
 | Từng contact card / social link | Site settings → Contact cards / Footer |
 | Artist, album, category, homepage section | Công tắc sẵn có ở từng màn |
 

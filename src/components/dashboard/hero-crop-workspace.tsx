@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   cropField,
@@ -41,7 +41,16 @@ const PREVIEW_ROWS: HeroScreen[][] = [["desktop"], ["tablet", "mobile", "thumbna
 /** Whether a screen has its own crop or borrows the next size up. */
 const ownCrop = (slide: Slide, screen: HeroScreen) => screen === "desktop" || Boolean(slide[cropField(screen)]?.trim());
 
-export function HeroCropWorkspace({ slide, onChange }: { slide: Slide; onChange: (patch: CropPatch) => void }) {
+export function HeroCropWorkspace({
+  slide,
+  onChange,
+  aside,
+}: {
+  slide: Slide;
+  onChange: (patch: CropPatch) => void;
+  /** Drawn under the previews in the right column (the slide's fields), so the page stays short. */
+  aside?: ReactNode;
+}) {
   const [screen, setScreen] = useState<HeroScreen>("desktop");
   const crops = resolveHeroCrops(slide);
   const current = parsePosition(crops[screen]);
@@ -72,31 +81,21 @@ export function HeroCropWorkspace({ slide, onChange }: { slide: Slide; onChange:
           />
         </MediaDropZone>
 
-        <div className="flex flex-wrap items-start gap-[16px]">
-          <div className="flex flex-col gap-[8px]">
-            <FieldLabel>Anchor</FieldLabel>
-            <AnchorGrid value={crops[screen]} onPick={setCrop} />
-          </div>
-          <p className="min-w-[180px] flex-1 font-sans text-[12px] leading-[140%] text-graphite">
-            Pick one of nine anchors, or click / drag on the picture to put the focus anywhere. Arrow keys nudge it
-            (Shift for bigger steps).
-            {fallback && (
-              <span className="mt-[8px] block">
-                {ownCrop(slide, screen) ? (
-                  <Button size="sm" variant="ghost" onClick={() => setCrop("")}>
-                    Use the {HERO_SCREEN_INFO[fallback].label.toLowerCase()} crop
-                  </Button>
-                ) : (
-                  `${HERO_SCREEN_INFO[screen].label} follows ${HERO_SCREEN_INFO[fallback].label.toLowerCase()} until you set a focus.`
-                )}
-              </span>
-            )}
+        <div className="flex flex-wrap items-center gap-x-[14px] gap-y-[8px]">
+          <AnchorGrid value={crops[screen]} onPick={setCrop} />
+          <p className="min-w-[160px] flex-1 font-sans text-[12px] leading-[140%] text-subtle">
+            Pick an anchor, or click / drag the picture. Arrow keys nudge (Shift for more).
           </p>
+          {fallback && ownCrop(slide, screen) && (
+            <Button size="sm" variant="ghost" onClick={() => setCrop("")}>
+              Use the {HERO_SCREEN_INFO[fallback].label.toLowerCase()} crop
+            </Button>
+          )}
         </div>
       </div>
 
       <div className="flex min-w-0 flex-col gap-[8px]">
-        <FieldLabel>Rendered on each screen · click one to crop it</FieldLabel>
+        <FieldLabel>Preview · click a screen to crop it</FieldLabel>
         {PREVIEW_ROWS.map((row) => (
           <div key={row.join("-")} className="flex items-start gap-[10px] pt-[2px]">
             {row.map((each) => (
@@ -112,6 +111,7 @@ export function HeroCropWorkspace({ slide, onChange }: { slide: Slide; onChange:
             ))}
           </div>
         ))}
+        {aside && <div className="mt-[10px] border-t border-line pt-[14px]">{aside}</div>}
       </div>
     </div>
   );
@@ -167,7 +167,7 @@ function ScreenPreview({
         <span className={active ? "font-bold" : "font-medium text-graphite"}>{info.label}</span>
         <span className="text-[11px] text-subtle tabular-nums">
           {info.width}×{info.height}
-          {actualSize && " · actual size"} · {own ? "own crop" : "inherited"}
+          {own ? "" : " · inherited"}
         </span>
       </span>
     </button>
