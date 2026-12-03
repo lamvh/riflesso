@@ -233,8 +233,30 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
     case "block/setAutoplay": {
       const block: Block = state.blocks[action.index];
       return note(
-        { ...state, blocks: patchAt(state.blocks, action.index, { autoplay: action.autoplay }) },
+        /* Full screen needs autoplay, so turning autoplay off turns it off too. */
+        {
+          ...state,
+          blocks: patchAt(state.blocks, action.index, {
+            autoplay: action.autoplay,
+            ...(action.autoplay ? {} : { fullscreen: false }),
+          }),
+        },
         `${block.label || "Video section"}: autoplay ${action.autoplay ? "on" : "off"}`,
+      );
+    }
+
+    case "block/setFullscreen": {
+      const block: Block = state.blocks[action.index];
+      return note(
+        /* A full-screen film is a muted, looping backdrop: it always autoplays. */
+        {
+          ...state,
+          blocks: patchAt(state.blocks, action.index, {
+            fullscreen: action.fullscreen,
+            ...(action.fullscreen ? { autoplay: true } : {}),
+          }),
+        },
+        `${block.label || "Video section"}: full screen ${action.fullscreen ? "on" : "off"}`,
       );
     }
 

@@ -100,6 +100,12 @@ export type Block = {
    * Absent (content from before the option) means off.
    */
   autoplay?: boolean;
+  /**
+   * A Video section fills the whole screen, edge to edge (implies autoplay).
+   * At the top of the page the masthead floats over it, as over the hero.
+   * Absent (content from before the option) means off.
+   */
+  fullscreen?: boolean;
 };
 
 /**

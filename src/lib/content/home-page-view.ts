@@ -50,7 +50,16 @@ export type HomeSectionView =
   | { layout: "rail"; key: string; heading: string; items: MediaItem[]; category?: string }
   | { layout: "feature"; key: string; heading: string; item: MediaItem; section: MediaSection }
   | { layout: "banner"; key: string; heading: string; src: string }
-  | { layout: "video"; key: string; heading: string; src: string; poster: string; posterPos: string; autoplay: boolean }
+  | {
+      layout: "video";
+      key: string;
+      heading: string;
+      src: string;
+      poster: string;
+      posterPos: string;
+      autoplay: boolean;
+      fullscreen: boolean;
+    }
   | {
       layout: "youtube";
       key: string;
@@ -60,6 +69,7 @@ export type HomeSectionView =
       poster: string;
       posterPos: string;
       autoplay: boolean;
+      fullscreen: boolean;
     };
 
 /** Switched-on sections, top to bottom, with the albums each one shows. */
@@ -88,13 +98,15 @@ export function buildHomeSections(blocks: Block[], albums: Album[]): HomeSection
       const poster = block.poster?.trim() ?? "";
       /* Where the still is focused when its frame crops it; "" is the centre. */
       const posterPos = block.posterPos?.trim() ?? "";
-      const autoplay = block.autoplay === true;
+      /* Full screen is a muted, looping backdrop, so it always autoplays. */
+      const fullscreen = block.fullscreen === true;
+      const autoplay = block.autoplay === true || fullscreen;
       if (videoId) {
         const startSeconds = youtubeStartSeconds(block.image);
-        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos, autoplay }];
+        return [{ layout: "youtube", key, heading: block.label, videoId, startSeconds, poster, posterPos, autoplay, fullscreen }];
       }
       return isVideoSrc(block.image)
-        ? [{ layout: "video", key, heading: block.label, src: block.image, poster, posterPos, autoplay }]
+        ? [{ layout: "video", key, heading: block.label, src: block.image, poster, posterPos, autoplay, fullscreen }]
         : [];
     }
 

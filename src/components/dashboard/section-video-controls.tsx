@@ -145,6 +145,19 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
             : "off — a player the visitor presses play on, with sound"}
         </span>
       </div>
+      <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+        <Switch
+          on={block.fullscreen === true}
+          label={`Full screen ${block.label || "the video section"}`}
+          onClick={() => dispatch({ type: "block/setFullscreen", index, fullscreen: !block.fullscreen })}
+        />
+        <span className="font-sans text-[12px] text-graphite">Full screen</span>
+        <span className="font-sans text-[12px] text-subtle">
+          {block.fullscreen
+            ? "fills the whole screen, no heading — move it above the hero banner to open the page, with the logo and header over it"
+            : "off — the film keeps its own frame within the page"}
+        </span>
+      </div>
     </div>
   );
 }

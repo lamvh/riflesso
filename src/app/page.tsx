@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 
 import { HeroBanner } from "@/components/home/hero-banner";
-import { HomeSection } from "@/components/home/home-section";
+import { HomeSection, isFullscreenSection } from "@/components/home/home-section";
 import { WorkDeepLink, type DeepLinkWork } from "@/components/home/work-deep-link";
 import { WorkDetailProvider } from "@/components/home/work-detail-context";
 import { SiteFooter } from "@/components/site-footer";
@@ -50,6 +50,9 @@ export default async function HomePage() {
   const showHero = isPartShown(settings, "home:hero") && slides.length > 0;
   /* The masthead floats over the banner only when the banner opens the page. */
   const heroLeads = showHero && sectionsAbove.length === 0;
+  /* ...or over a full-screen film that opens it. */
+  const filmLeads = isFullscreenSection(sectionsAbove[0] ?? (showHero ? undefined : sectionsBelow[0]));
+  const imageryLeads = heroLeads || filmLeads;
 
   return (
     <div
@@ -57,7 +60,7 @@ export default async function HomePage() {
       style={displayVars}
     >
       <SiteHeader
-        overImagery={heroLeads}
+        overImagery={imageryLeads}
         logoUrl={settings.logoUrl}
         logoAlt={settings.logoAlt}
         showArtists={isPartShown(settings, "page:artists")}
@@ -68,8 +71,8 @@ export default async function HomePage() {
           <WorkDeepLink works={deepLinkWorks(sections)} />
         </Suspense>
         <main>
-          {/* With no banner leading the page, clear the 60px fixed masthead. */}
-          {!heroLeads && <div className="h-[110px]" />}
+          {/* With no banner or full-screen film leading the page, clear the 60px fixed masthead. */}
+          {!imageryLeads && <div className="h-[110px]" />}
 
           {sectionsAbove.length > 0 && (
             <section>

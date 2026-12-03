@@ -19,17 +19,22 @@ import { useVideoAutoplay } from "./use-video-autoplay";
  * frame plays, and stays for visitors who ask for reduced motion or when the
  * browser refuses to autoplay (iOS Low Power Mode). Without a poster the
  * file's first frame stands in.
+ *
+ * Full screen: the film fills the viewport (cropped to cover it) with no
+ * heading, so at the top of the page the masthead can float over it.
  */
 export function FeatureAmbientVideo({
   heading,
   src,
   poster,
   posterPos,
+  fullscreen = false,
 }: {
   heading: string;
   src: string;
   poster: string;
   posterPos: string;
+  fullscreen?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   /** The first frame has played, so the still can go. */
@@ -50,9 +55,12 @@ export function FeatureAmbientVideo({
   }, [play]);
 
   return (
-    <section className="rfl-reveal pt-[70px]">
-      {heading.trim() && <SectionHeading>{heading}</SectionHeading>}
-      <div ref={frame} className="relative w-full overflow-hidden bg-black">
+    <section className={fullscreen ? "relative h-svh" : "rfl-reveal pt-[70px]"}>
+      {!fullscreen && heading.trim() && <SectionHeading>{heading}</SectionHeading>}
+      <div
+        ref={frame}
+        className={fullscreen ? "absolute inset-0 overflow-hidden bg-black" : "relative w-full overflow-hidden bg-black"}
+      >
         <video
           ref={video}
           src={poster ? src : `${src}#t=0.001`}
@@ -64,7 +72,7 @@ export function FeatureAmbientVideo({
           aria-label={title}
           tabIndex={-1}
           onPlaying={() => setStarted(true)}
-          className="pointer-events-none block h-auto max-h-[100vh] w-full object-cover"
+          className={`pointer-events-none block w-full object-cover ${fullscreen ? "h-full" : "h-auto max-h-[100vh]"}`}
         />
         {poster && !started && (
           <img

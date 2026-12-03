@@ -6,6 +6,10 @@ import { FeatureYoutubeVideo } from "@/components/home/feature-youtube-video";
 import { MediaRail } from "@/components/home/media-rail";
 import type { HomeSectionView } from "@/lib/content/home-page-view";
 
+/** A full-screen film: it can open the page with the masthead floating over it, like the hero. */
+export const isFullscreenSection = (section: HomeSectionView | undefined) =>
+  (section?.layout === "video" || section?.layout === "youtube") && section.fullscreen;
+
 /**
  * One homepage section, by the layout set on the dashboard. `opensPage` marks
  * the section the page opens on (nothing above it), whose first cards load
@@ -35,6 +39,7 @@ export function HomeSection({ section, opensPage = false }: { section: HomeSecti
           src={section.src}
           poster={section.poster}
           posterPos={section.posterPos}
+          fullscreen={section.fullscreen}
         />
       ) : (
         <FeatureVideo heading={section.heading} src={section.src} poster={section.poster} posterPos={section.posterPos} />
@@ -47,6 +52,7 @@ export function HomeSection({ section, opensPage = false }: { section: HomeSecti
           startSeconds={section.startSeconds}
           poster={section.poster}
           posterPos={section.posterPos}
+          fullscreen={section.fullscreen}
         />
       ) : (
         <FeatureYoutubeVideo

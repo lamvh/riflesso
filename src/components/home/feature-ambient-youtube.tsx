@@ -19,19 +19,29 @@ import { VideoPosterButton } from "./video-poster-button";
  * then pauses and resumes as it scrolls out and back. The still (the poster,
  * or YouTube's thumbnail) shows until the player is in, and for visitors who
  * ask for reduced motion, who get press-to-play with sound instead.
+ *
+ * Full screen: the viewport is filled with no heading; the 16:9 player is
+ * sized to cover it (cropping the sides or top and bottom), so at the top of
+ * the page the masthead can float over it.
  */
+
+/** A 16:9 player covering its full-screen frame, centred: the overflow is cropped. */
+const COVER_PLAYER =
+  "absolute top-1/2 left-1/2 h-[max(100svh,56.25vw)] w-[max(100vw,177.78svh)] -translate-x-1/2 -translate-y-1/2 border-0";
 export function FeatureAmbientYoutube({
   heading,
   videoId,
   startSeconds,
   poster,
   posterPos,
+  fullscreen = false,
 }: {
   heading: string;
   videoId: string;
   startSeconds: number;
   poster: string;
   posterPos: string;
+  fullscreen?: boolean;
 }) {
   /** The muted player has been put in (stays in once there). */
   const [ambient, setAmbient] = useState(false);
@@ -53,9 +63,14 @@ export function FeatureAmbientYoutube({
   }, [ambient, ready, play]);
 
   return (
-    <section className="rfl-reveal pt-[70px]">
-      {heading.trim() && <SectionHeading>{heading}</SectionHeading>}
-      <div ref={frame} className="relative aspect-video w-full overflow-hidden bg-black">
+    <section className={fullscreen ? "relative h-svh" : "rfl-reveal pt-[70px]"}>
+      {!fullscreen && heading.trim() && <SectionHeading>{heading}</SectionHeading>}
+      <div
+        ref={frame}
+        className={
+          fullscreen ? "absolute inset-0 overflow-hidden bg-black" : "relative aspect-video w-full overflow-hidden bg-black"
+        }
+      >
         {pressed ? (
           <iframe
             src={youtubeEmbedUrl(videoId, startSeconds)}
@@ -76,7 +91,7 @@ export function FeatureAmbientYoutube({
                 referrerPolicy="strict-origin-when-cross-origin"
                 tabIndex={-1}
                 onLoad={() => setReady(true)}
-                className="pointer-events-none absolute inset-0 h-full w-full border-0"
+                className={`pointer-events-none ${fullscreen ? COVER_PLAYER : "absolute inset-0 h-full w-full border-0"}`}
               />
             )}
             {!(ambient && ready) && (

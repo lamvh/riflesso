@@ -105,7 +105,8 @@ export function toPublishPayload(content: SiteContent) {
       image_url: block.image.trim(),
       poster_url: (block.poster ?? "").trim(),
       poster_position: (block.posterPos ?? "").trim(),
-      autoplay: block.autoplay === true,
+      autoplay: block.autoplay === true || block.fullscreen === true,
+      fullscreen: block.fullscreen === true,
     })),
   };
 }

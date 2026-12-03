@@ -116,6 +116,17 @@ export async function publishSiteContent(
     }
   }
 
+  /* Before the full-screen migration the publish function drops the option: the film would shrink back into a section. */
+  if (content.blocks.some((block) => block.fullscreen)) {
+    const probe = await client.from("home_sections").select("fullscreen").limit(1);
+    if (probe.error) {
+      return {
+        ok: false,
+        error: `Full-screen video needs the database migration 20261203010000_add_home_video_fullscreen.sql — back up, run it, then publish again (${probe.error.message})`,
+      };
+    }
+  }
+
   /* Before the hero position migration the publish function drops it: the banner would snap back to the top. */
   if (withHeroPositionDefaults(content.settings.heroPosition) > 0) {
     const probe = await client.from("site_settings").select("hero_position").limit(1);

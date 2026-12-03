@@ -130,6 +130,8 @@ export function findPublishProblem(input: unknown): string | null {
   if (badFocus) return `${text(badFocus.label) || "Video section"}: malformed poster focus`;
   const badAutoplay = blocks.find((block) => block.autoplay !== undefined && typeof block.autoplay !== "boolean");
   if (badAutoplay) return `${text(badAutoplay.label) || "Video section"}: malformed autoplay setting`;
+  const badFullscreen = blocks.find((block) => block.fullscreen !== undefined && typeof block.fullscreen !== "boolean");
+  if (badFullscreen) return `${text(badFullscreen.label) || "Video section"}: malformed full-screen setting`;
 
   const seo = withSeoDefaults(settings.seo);
   const sources = [

@@ -69,6 +69,8 @@ export type SiteAction =
   | { type: "block/setPosterPos"; index: number; position: string }
   /** Muted autoplay on scroll for a Video section. */
   | { type: "block/setAutoplay"; index: number; autoplay: boolean }
+  /** A Video section fills the whole screen (and so autoplays). */
+  | { type: "block/setFullscreen"; index: number; fullscreen: boolean }
   /** Drag-and-drop: move one row of an ordered list to a new position. */
   | { type: "list/reorder"; list: ReorderableList; from: number; to: number }
   /** A stored file was re-uploaded: point every use of `key` at `url`. */
