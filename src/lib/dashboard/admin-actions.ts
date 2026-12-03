@@ -6,7 +6,7 @@ import type {
 } from "@/lib/content/site-content-types";
 
 import type { AlbumDraft, ArtistDraft, ToastTone } from "./admin-state";
-import type { Activity, AlbumKind, Credit, Slide } from "./admin-types";
+import type { Activity, AlbumKind, BlockKind, Credit, Slide } from "./admin-types";
 
 /** Edits to an artist or an album, including everything the drawer touches. */
 export type RecordAction =
@@ -57,8 +57,10 @@ export type SiteAction =
   | { type: "block/setAlbum"; index: number; albumId: string | null }
   /** Move a row of the sections list with the hero banner slotted in (drag or arrows). */
   | { type: "home/reorder"; from: number; to: number }
-  /** Video sections are the only ones editors add, name and remove themselves. */
-  | { type: "block/addVideo" }
+  /** A new section of any layout, added at the bottom of the page. */
+  | { type: "block/add"; kind: BlockKind; source: AlbumKind }
+  /** Which kind of album a Scroll row or Full-bleed section draws from. */
+  | { type: "block/setSource"; index: number; source: AlbumKind }
   | { type: "block/rename"; index: number; label: string }
   | { type: "block/remove"; index: number }
   /** A Video section's poster image; "" goes back to the automatic still. */

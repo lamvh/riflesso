@@ -145,15 +145,6 @@ export function SectionVideoControls({ block, index, dispatch }: Props) {
             : "off — a player the visitor presses play on, with sound"}
         </span>
       </div>
-      <div className="flex flex-wrap gap-x-[12px] gap-y-[4px]">
-        <button
-          type="button"
-          className={`${ACTION} text-danger hover:text-danger`}
-          onClick={() => dispatch({ type: "block/remove", index })}
-        >
-          Delete section
-        </button>
-      </div>
     </div>
   );
 }

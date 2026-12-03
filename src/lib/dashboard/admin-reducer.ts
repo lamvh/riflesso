@@ -13,6 +13,14 @@ import type { Block, CategoryRow } from "./admin-types";
 
 export type { AdminAction } from "./admin-actions";
 
+/** The name a new section starts with, until the editor types its own. */
+const NEW_SECTION_LABEL: Record<Block["kind"], string> = {
+  "Scroll row": "New row",
+  "Full-bleed": "New feature",
+  Banner: "New banner",
+  Video: "Film",
+};
+
 /**
  * Records and site settings are edited in their own reducers; everything left
  * here is how the site is arranged — the directory's disciplines, the banner,
@@ -184,26 +192,31 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
       return { ...state, blocks: sections, settings: { ...state.settings, heroPosition } };
     }
 
-    case "block/addVideo":
+    case "block/add": {
+      const block: Block = {
+        id: newId(),
+        label: NEW_SECTION_LABEL[action.kind],
+        kind: action.kind,
+        /* Required by the schema; unused by Banner and Video sections. */
+        source: action.source,
+        on: true,
+        albumId: null,
+        image: "",
+      };
       return note(
-        {
-          ...state,
-          blocks: [
-            ...state.blocks,
-            {
-              id: newId(),
-              label: "Film",
-              kind: "Video",
-              /* Required by the schema, unused by a Video section. */
-              source: "Editorial",
-              on: true,
-              albumId: null,
-              image: "",
-            },
-          ],
-        },
-        "Video section added at the bottom of the page",
+        { ...state, blocks: [...state.blocks, block] },
+        `${block.label} section added at the bottom of the page`,
       );
+    }
+
+    case "block/setSource": {
+      const block: Block = state.blocks[action.index];
+      /* A picked album belongs to the old kind, so the section falls back to the latest of the new one. */
+      return note(
+        { ...state, blocks: patchAt(state.blocks, action.index, { source: action.source, albumId: null }) },
+        `${block.label || "Section"} now shows ${action.source} albums`,
+      );
+    }
 
     case "block/setPoster": {
       const block: Block = state.blocks[action.index];
@@ -235,7 +248,7 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
       const heroPosition = action.index < position ? position - 1 : position;
       return note(
         { ...state, blocks: dropAt(state.blocks, action.index), settings: { ...state.settings, heroPosition } },
-        `${block.label || "Video section"} removed from the homepage`,
+        `${block.label || "Section"} removed from the homepage`,
       );
     }
 

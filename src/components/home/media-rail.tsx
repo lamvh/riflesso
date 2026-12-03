@@ -30,7 +30,7 @@ export function MediaRail({ heading, items, category, eagerCount = 0 }: MediaRai
 
   return (
     <div className="rfl-reveal pt-[70px]">
-      <SectionHeading>{heading}</SectionHeading>
+      {heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <div
         ref={railRef}
         className={`flex cursor-grab gap-5 overflow-x-auto px-5 pb-5 ${HIDE_SCROLLBAR}`}

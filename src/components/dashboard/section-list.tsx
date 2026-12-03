@@ -6,7 +6,7 @@ import { Fragment } from "react";
 import { HERO_ROW_ID, clampHeroPosition, homeOrderIds } from "@/lib/content/home-hero-position";
 
 import type { AdminAction } from "@/lib/dashboard/admin-reducer";
-import type { Album, Block } from "@/lib/dashboard/admin-types";
+import { ALBUM_KINDS, type Album, type AlbumKind, type Block } from "@/lib/dashboard/admin-types";
 
 import { CoverImage } from "./cover-image";
 import { IconButton, Switch, buttonClass } from "./ui/controls";
@@ -14,6 +14,7 @@ import { ArrowDownIcon, ArrowUpIcon } from "./ui/icons";
 import { MediaDropZone } from "./ui/media-drop-zone";
 import { MediaLibraryButton } from "./ui/media-library-picker";
 import { Panel } from "./ui/panel";
+import { SectionAddMenu } from "./section-add-menu";
 import { SectionListHeroRow } from "./section-list-hero-row";
 import { SectionAlbumStrip, sectionAlbums, onHomepage } from "./section-album-strip";
 import { SectionVideoControls, SectionVideoPreview } from "./section-video-controls";
@@ -80,13 +81,7 @@ export function SectionList({
       description={`${live} of ${blocks.length} showing, in page order`}
       action={
         <div className="flex gap-[6px]">
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "block/addVideo" })}
-            className={buttonClass("secondary", "sm")}
-          >
-            Add video section
-          </button>
+          <SectionAddMenu dispatch={dispatch} />
           <Link href="/dashboard/albums" className={buttonClass("ghost", "sm")}>
             Manage albums
           </Link>
@@ -118,31 +113,29 @@ export function SectionList({
             />
 
             <div className="min-w-0 flex-1">
-              {block.kind === "Video" ? (
-                <div className="max-w-[320px]">
-                  <NameInput
-                    value={block.label}
-                    placeholder="Section heading (optional)"
-                    size={15}
-                    onChange={(label) => dispatch({ type: "block/rename", index, label })}
-                  />
-                </div>
-              ) : (
-                <p
-                  className={`truncate font-sans text-[15px] leading-[125%] font-bold tracking-[-0.3px] ${
-                    block.on ? "text-ink" : "text-graphite"
-                  }`}
-                >
-                  {block.label}
-                </p>
-              )}
+              {/* Every section is named by the editor; the name is its heading on the page. */}
+              <div className="max-w-[320px]">
+                <NameInput
+                  value={block.label}
+                  placeholder={block.kind === "Video" ? "Section heading (optional)" : "Section heading"}
+                  size={15}
+                  onChange={(label) => dispatch({ type: "block/rename", index, label })}
+                />
+              </div>
               <p className="mt-[3px] truncate font-sans text-[13px] leading-[130%] text-graphite">
                 {block.on ? describe(block) : "Hidden from the homepage"}
                 {block.kind === "Banner" && !block.image && " · no image yet, so it is left off the page"}
                 {block.kind === "Video" && !block.image && " · no video yet, so it is left off the page"}
               </p>
-              {block.kind === "Full-bleed" && (
-                <div className="mt-[8px] max-w-[320px]">
+              {(block.kind === "Scroll row" || block.kind === "Full-bleed") && (
+                <div className="mt-[8px] flex flex-wrap gap-[8px]">
+                  <SelectField
+                    label={`Kind of album ${block.label || "this section"} shows`}
+                    value={block.source}
+                    onChange={(source) => dispatch({ type: "block/setSource", index, source: source as AlbumKind })}
+                    options={ALBUM_KINDS.map((kind) => ({ value: kind, label: `${kind} albums` }))}
+                  />
+                  {block.kind === "Full-bleed" && (
                   <SelectField
                     label={`Album ${block.label} features`}
                     value={block.albumId ?? ""}
@@ -154,6 +147,7 @@ export function SectionList({
                         .map((album) => ({ value: album.id, label: album.title || "Untitled album" })),
                     ]}
                   />
+                  )}
                 </div>
               )}
               {(block.kind === "Scroll row" || block.kind === "Full-bleed") && (
@@ -183,6 +177,18 @@ export function SectionList({
               {block.kind === "Video" && (
                 <SectionVideoControls key={block.id} block={block} index={index} dispatch={dispatch} />
               )}
+              <button
+                type="button"
+                className={`${IMAGE_ACTION} mt-[6px] text-danger hover:text-danger`}
+                onClick={() => {
+                  /* The albums stay; only the section leaves the page (and can come back from Edit history). */
+                  if (window.confirm(`Delete the section "${block.label || "Untitled"}"? Its albums are kept.`)) {
+                    dispatch({ type: "block/remove", index });
+                  }
+                }}
+              >
+                Delete section
+              </button>
             </div>
 
             {block.kind === "Video" && <SectionVideoPreview block={block} index={index} dispatch={dispatch} />}

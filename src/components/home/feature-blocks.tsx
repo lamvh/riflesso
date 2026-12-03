@@ -30,7 +30,7 @@ export function FeatureEditorial({
 
   return (
     <section className="rfl-reveal pt-[70px]">
-      <SectionHeading>{heading}</SectionHeading>
+      {heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <button
         type="button"
         onClick={() => openWork(item, section)}
@@ -58,7 +58,7 @@ export function FeatureEditorial({
 export function FeatureAnniversary({ heading, src }: { heading: string; src: string }) {
   return (
     <section className="rfl-reveal pt-[70px]">
-      <SectionHeading>{heading}</SectionHeading>
+      {heading.trim() && <SectionHeading>{heading}</SectionHeading>}
       <a href="#" className="block px-5">
         <img
           {...optimizedImgProps(src, "calc(100vw - 40px)")}
