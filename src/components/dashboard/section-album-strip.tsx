@@ -48,7 +48,7 @@ export function SectionAlbumStrip({
   dispatch: (action: AdminAction) => void;
 }) {
   if (albums.length === 0 && !addKind) {
-    return <p className="mt-[8px] font-sans text-[12px] text-draft">No live homepage albums of this type yet.</p>;
+    return <p className="mt-[8px] font-sans text-[12px] text-draft">No albums yet.</p>;
   }
   /* New frames open the album drawer prefilled; nothing goes live until Save. */
   const addAlbum = (srcs: string[]) =>

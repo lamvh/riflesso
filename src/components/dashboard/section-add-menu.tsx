@@ -7,10 +7,10 @@ import { SelectField } from "./ui/fields";
 
 /** Each layout and album kind a new section can take, as one option value "layout|kind". */
 const CHOICES: { value: string; label: string }[] = [
-  ...ALBUM_KINDS.map((kind) => ({ value: `Scroll row|${kind}`, label: `Scrolling row · ${kind} albums` })),
-  ...ALBUM_KINDS.map((kind) => ({ value: `Full-bleed|${kind}`, label: `Full-width feature · ${kind} album` })),
-  { value: "Banner|Editorial", label: "Banner image" },
-  { value: "Video|Editorial", label: "Video · YouTube link or mp4 / webm" },
+  ...ALBUM_KINDS.map((kind) => ({ value: `Scroll row|${kind}`, label: `Row · ${kind}` })),
+  ...ALBUM_KINDS.map((kind) => ({ value: `Full-bleed|${kind}`, label: `Feature · ${kind}` })),
+  { value: "Banner|Editorial", label: "Banner" },
+  { value: "Video|Editorial", label: "Video" },
 ];
 
 /**
@@ -27,7 +27,7 @@ export function SectionAddMenu({ dispatch }: { dispatch: (action: AdminAction) =
         const [kind, source] = value.split("|") as [BlockKind, AlbumKind];
         if (kind && source) dispatch({ type: "block/add", kind, source });
       }}
-      options={[{ value: "", label: "Add section…" }, ...CHOICES]}
+      options={[{ value: "", label: "+ Add section" }, ...CHOICES]}
     />
   );
 }

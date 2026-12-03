@@ -37,6 +37,7 @@ export function HomepageScreen() {
   const current = Math.min(state.slide, Math.max(0, state.slides.length - 1));
   const hero = state.slides[current];
   const { shown: heroShown, toggle: toggleHero } = useHeroBannerVisibility();
+  const visibleSlides = state.slides.filter((slide) => !slide.hidden && slide.src);
   /* The outline follows the page: shown sections, with the banner in its place. */
   const [blocksAbove, blocksBelow] = splitAroundHero(state.blocks, state.settings.heroPosition).map((part) =>
     part.filter((block) => block.on),
@@ -51,7 +52,8 @@ export function HomepageScreen() {
           albums={state.albums}
           heroPosition={state.settings.heroPosition}
           heroShown={heroShown}
-          heroSlideCount={state.slides.filter((slide) => !slide.hidden && slide.src).length}
+          heroSlideCount={visibleSlides.length}
+          heroThumb={visibleSlides[0] && { src: visibleSlides[0].src, pos: visibleSlides[0].pos }}
           onToggleHero={toggleHero}
           dispatch={dispatch}
         />
