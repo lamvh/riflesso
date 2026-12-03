@@ -1,14 +1,12 @@
 "use client";
 
-import { withHeroAutoplayDefaults } from "@/lib/content/hero-autoplay";
 import { splitAroundHero } from "@/lib/content/home-hero-position";
-import { isPartShown, toggledParts } from "@/lib/content/site-visibility";
 import type { Block } from "@/lib/dashboard/admin-types";
 
 import { useAdmin } from "../admin-store";
 import { CoverImage } from "../cover-image";
-import { HeroEditor } from "../hero-editor";
 import { SectionList } from "../section-list";
+import { useHeroBannerVisibility } from "../use-hero-banner-visibility";
 import { buttonClass } from "../ui/controls";
 import { Panel } from "../ui/panel";
 
@@ -38,9 +36,7 @@ export function HomepageScreen() {
   const { state, dispatch } = useAdmin();
   const current = Math.min(state.slide, Math.max(0, state.slides.length - 1));
   const hero = state.slides[current];
-  const heroShown = isPartShown(state.settings, "home:hero");
-  const toggleHero = () =>
-    dispatch({ type: "settings/set", patch: { hiddenParts: toggledParts(state.settings, "home:hero") } });
+  const { shown: heroShown, toggle: toggleHero } = useHeroBannerVisibility();
   /* The outline follows the page: shown sections, with the banner in its place. */
   const [blocksAbove, blocksBelow] = splitAroundHero(state.blocks, state.settings.heroPosition).map((part) =>
     part.filter((block) => block.on),
@@ -50,15 +46,6 @@ export function HomepageScreen() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[16px] xl:grid-cols-[minmax(0,1fr)_280px]">
       <div className="flex min-w-0 flex-col gap-[16px]">
-        <HeroEditor
-          slides={state.slides}
-          current={current}
-          bannerShown={heroShown}
-          onToggleBanner={toggleHero}
-          autoplay={withHeroAutoplayDefaults(state.settings.heroAutoplay)}
-          onAutoplayChange={(heroAutoplay) => dispatch({ type: "settings/set", patch: { heroAutoplay } })}
-          dispatch={dispatch}
-        />
         <SectionList
           blocks={state.blocks}
           albums={state.albums}

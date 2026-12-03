@@ -115,6 +115,23 @@ export const HomeIcon = (props: IconProps) => (
   </Svg>
 );
 
+/** A wide frame with dots under it: the rotating hero slides. */
+export const SlidesIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="2" y="2.8" width="12" height="8" rx="1.2" />
+    <path d="M2 8.6l3-2.6 2.6 2.2L10 6.4l4 3.4" />
+    <path d="M6 13.4h.01M8 13.4h.01M10 13.4h.01" />
+  </Svg>
+);
+
+/** A panel with its sidebar rule: collapse or expand the dashboard sidebar. */
+export const SidebarIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="2" y="2.8" width="12" height="10.4" rx="1.4" />
+    <path d="M6 2.8v10.4" />
+  </Svg>
+);
+
 export const DocumentIcon = (props: IconProps) => (
   <Svg {...props}>
     <path d="M4 1.8h5.2L12 4.6v9.6H4z" />

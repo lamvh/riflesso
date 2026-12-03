@@ -5,6 +5,7 @@ import { AdminChrome } from "@/components/dashboard/admin-chrome";
 import { AdminProvider } from "@/components/dashboard/admin-store";
 import { AutosaveProvider } from "@/components/dashboard/autosave-context";
 import { ADMIN_THEME_SCRIPT } from "@/components/dashboard/admin-theme-script";
+import { ADMIN_SIDEBAR_SCRIPT } from "@/components/dashboard/admin-sidebar-script";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { DatabaseUnreachableNotice } from "@/components/dashboard/database-unreachable-notice";
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
@@ -34,8 +35,10 @@ export default async function DashboardLayout({
       <div data-admin className="min-h-svh bg-seamless font-sans text-ink">
         {/* Sets the theme before first paint; see admin-theme.ts. */}
         <script dangerouslySetInnerHTML={{ __html: ADMIN_THEME_SCRIPT }} />
+        {/* Folds the sidebar before first paint when it was left collapsed. */}
+        <script dangerouslySetInnerHTML={{ __html: ADMIN_SIDEBAR_SCRIPT }} />
         <DashboardSidebar />
-        <div className="lg:pl-[232px]">
+        <div className="transition-[padding] duration-200 lg:pl-[var(--admin-sidebar-w)]">
           {initial.source === "unreachable" && <DatabaseUnreachableNotice />}
           <DashboardHeader />
           <main className="mx-auto w-full max-w-[1400px] px-[16px] pt-[20px] pb-[calc(96px+env(safe-area-inset-bottom))] sm:px-[28px] lg:pb-[72px]">

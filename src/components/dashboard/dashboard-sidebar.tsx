@@ -30,7 +30,8 @@ import { ThemeToggle } from "./ui/theme-toggle";
 import { refreshConnectionHealth, useConnectionHealth } from "./use-connection-health";
 import { openCommandPalette } from "./command-palette-events";
 import { SaveStatusIndicator } from "./save-status";
-import { EyeIcon, EyeOffIcon, SearchMarkIcon } from "./ui/icons";
+import { EyeIcon, EyeOffIcon, SearchMarkIcon, SidebarIcon } from "./ui/icons";
+import { toggleSidebar, useSidebarCollapsed } from "./admin-sidebar-state";
 
 /**
  * The wordmark renders at the site's locked dimensions. Its file comes from
@@ -75,18 +76,29 @@ export function DashboardSidebar() {
     });
   };
   const current = viewFromPath(usePathname());
+  const collapsed = useSidebarCollapsed();
   const totals = adminTotals(state);
   const typed = state.settings.logoUrl.trim();
   const logo = isPublishableSrc(typed) ? typed : DEFAULT_LOGO_URL;
 
   return (
-    <aside className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-md lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[232px] lg:flex-col lg:border-r lg:border-b-0 lg:bg-paper lg:backdrop-blur-none">
-      <div className="flex h-[52px] items-center justify-between gap-[10px] px-[16px] lg:block lg:h-auto lg:border-b lg:border-line lg:px-[20px] lg:pt-[26px] lg:pb-[22px]">
+    <aside className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-md lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[var(--admin-sidebar-w)] lg:flex-col lg:overflow-x-hidden lg:transition-[width] lg:duration-200 lg:border-r lg:border-b-0 lg:bg-paper lg:backdrop-blur-none">
+      <div className="relative flex h-[52px] items-center justify-between gap-[10px] px-[16px] lg:block lg:h-auto lg:border-b lg:border-line lg:px-[20px] lg:pt-[26px] lg:pb-[22px] lg:sidebar-collapsed:px-[12px]!">
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand the sidebar" : "Collapse the sidebar to icons"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="absolute top-[22px] right-[14px] hidden h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[6px] text-graphite transition-colors hover:bg-hover hover:text-ink lg:flex lg:sidebar-collapsed:static! lg:sidebar-collapsed:mx-auto"
+        >
+          <SidebarIcon size={16} />
+        </button>
         {/* In the dark theme the black wordmark sits on a paper plaque, so the
             locked asset itself is never recoloured. */}
         <Link
           href="/dashboard"
-          className="flex w-fit admin-dark:rounded-[6px] admin-dark:bg-[#f2f0eb] admin-dark:px-[8px] admin-dark:py-[5px]"
+          className="flex w-fit lg:sidebar-collapsed:hidden! admin-dark:rounded-[6px] admin-dark:bg-[#f2f0eb] admin-dark:px-[8px] admin-dark:py-[5px]"
         >
           <Image
             src={logo}
@@ -98,7 +110,7 @@ export function DashboardSidebar() {
             className="h-[20px] w-auto"
           />
         </Link>
-        <p className="hidden font-serif text-[14px] leading-none text-graphite italic lg:mt-[12px] lg:block">
+        <p className="hidden font-serif text-[14px] leading-none text-graphite italic lg:mt-[12px] lg:block lg:sidebar-collapsed:hidden!">
           Content admin
         </p>
         {/* Mobile: the header's search and save status move up beside the logo. */}
@@ -130,7 +142,7 @@ export function DashboardSidebar() {
         {GROUPS.map((group) => (
           <div key={group.label ?? "top"} className="flex gap-[2px] lg:flex-col">
             {group.label && (
-              <p className="hidden px-[10px] pb-[8px] font-sans text-[11px] leading-none font-bold tracking-[0.12em] text-graphite uppercase lg:block">
+              <p className="hidden px-[10px] pb-[8px] font-sans text-[11px] leading-none font-bold tracking-[0.12em] text-graphite uppercase lg:block lg:sidebar-collapsed:hidden!">
                 {group.label}
               </p>
             )}
@@ -149,7 +161,8 @@ export function DashboardSidebar() {
                   <Link
                     href={VIEW_HREF[view]}
                     aria-current={active ? "page" : undefined}
-                    className={`group/nav relative flex h-[36px] flex-1 items-center gap-[10px] rounded-[8px] px-[10px] font-sans text-[14px] leading-none whitespace-nowrap transition-colors ${
+                    title={collapsed ? VIEW_LABEL[view] : undefined}
+                    className={`group/nav relative flex h-[36px] flex-1 items-center gap-[10px] rounded-[8px] px-[10px] lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0! font-sans text-[14px] leading-none whitespace-nowrap transition-colors ${
                       quickPart ? "pr-[40px]" : ""
                     } ${
                       active
@@ -172,14 +185,14 @@ export function DashboardSidebar() {
                       <Icon size={16} />
                     </span>
                     <span
-                      className={`flex-1 ${pageShown ? "" : "text-graphite line-through decoration-1"}`}
+                      className={`flex-1 lg:sidebar-collapsed:hidden! ${pageShown ? "" : "text-graphite line-through decoration-1"}`}
                     >
                       {VIEW_LABEL[view]}
                     </span>
                     {pending > 0 && (
                       <span
                         title={`${plural(pending, "unsaved change")}`}
-                        className="h-[7px] w-[7px] rounded-full bg-draft"
+                        className="h-[7px] w-[7px] rounded-full bg-draft lg:sidebar-collapsed:absolute! lg:sidebar-collapsed:top-[5px] lg:sidebar-collapsed:right-[7px]"
                       >
                         <span className="sr-only">{plural(pending, "unsaved change")}</span>
                       </span>
@@ -187,7 +200,7 @@ export function DashboardSidebar() {
                     {view === "status" && overall && (
                       <span
                         title={HEALTH_DOT[overall][1]}
-                        className={`h-[8px] w-[8px] rounded-full ${HEALTH_DOT[overall][0]} ${
+                        className={`h-[8px] w-[8px] rounded-full lg:sidebar-collapsed:absolute! lg:sidebar-collapsed:top-[5px] lg:sidebar-collapsed:right-[7px] ${HEALTH_DOT[overall][0]} ${
                           overall === "error" ? "motion-safe:animate-pulse" : ""
                         }`}
                       >
@@ -196,7 +209,7 @@ export function DashboardSidebar() {
                     )}
                     {count !== null && (
                       <span
-                        className={`min-w-[22px] rounded-full px-[6px] py-[3px] text-center font-sans text-[11px] font-bold tabular-nums ${
+                        className={`min-w-[22px] rounded-full px-[6px] py-[3px] text-center lg:sidebar-collapsed:hidden! font-sans text-[11px] font-bold tabular-nums ${
                           active ? "bg-paper text-ink" : "bg-seamless text-graphite"
                         }`}
                       >
@@ -220,7 +233,7 @@ export function DashboardSidebar() {
                           : "Hidden from visitors — click to show"
                       }
                       onClick={() => togglePart(quickPart)}
-                      className={`absolute top-1/2 right-[5px] flex h-[26px] w-[26px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] transition-colors hover:bg-paper ${
+                      className={`absolute top-1/2 right-[5px] flex h-[26px] w-[26px] lg:sidebar-collapsed:hidden! -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] transition-colors hover:bg-paper ${
                         pageShown ? "text-graphite hover:text-ink" : "text-draft"
                       }`}
                     >
@@ -234,11 +247,11 @@ export function DashboardSidebar() {
         ))}
       </nav>
 
-      <div className="hidden items-center justify-between border-t border-line px-[20px] pt-[14px] lg:flex">
+      <div className="hidden items-center justify-between border-t border-line px-[20px] pt-[14px] lg:flex lg:sidebar-collapsed:hidden!">
         <span className="font-sans text-[12px] font-medium text-graphite">Theme</span>
         <ThemeToggle />
       </div>
-      <div className="hidden items-center gap-[10px] px-[20px] py-[16px] lg:flex">
+      <div className="hidden items-center gap-[10px] px-[20px] py-[16px] lg:flex lg:sidebar-collapsed:hidden!">
         <span
           aria-hidden="true"
           className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-ink font-serif text-[14px] text-paper"

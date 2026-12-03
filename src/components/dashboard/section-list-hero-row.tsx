@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+
 import { HERO_ROW_ID } from "@/lib/content/home-hero-position";
+import { VIEW_HREF } from "@/lib/dashboard/admin-views";
 
 import { IconButton, Switch } from "./ui/controls";
 import { ArrowDownIcon, ArrowUpIcon } from "./ui/icons";
@@ -9,7 +12,7 @@ import { DragHandle, SortableItem } from "./ui/sortable-list";
 /**
  * The hero banner's row in "Page sections": it is ordered with the sections
  * (drag or arrows) so a section can open the page above it. Its slides and
- * settings are edited in the Hero banner panel; here it only moves and shows.
+ * settings are edited on Site → Hero banner; here it only moves and shows.
  */
 export function SectionListHeroRow({
   shown,
@@ -30,7 +33,7 @@ export function SectionListHeroRow({
     ? "Hidden from the homepage"
     : slideCount === 0
       ? "Rotating slides · no slides yet, so it is left off the page"
-      : `Rotating slides · ${slideCount} ${slideCount === 1 ? "slide" : "slides"}, edited in Hero banner above`;
+      : `Rotating slides · ${slideCount} ${slideCount === 1 ? "slide" : "slides"}`;
 
   return (
     <SortableItem
@@ -52,7 +55,12 @@ export function SectionListHeroRow({
             >
               Hero banner
             </p>
-            <p className="mt-[3px] truncate font-sans text-[13px] leading-[130%] text-graphite">{status}</p>
+            <p className="mt-[3px] truncate font-sans text-[13px] leading-[130%] text-graphite">
+              {status} ·{" "}
+              <Link href={VIEW_HREF.hero} className="underline-offset-2 hover:text-ink hover:underline">
+                Edit slides
+              </Link>
+            </p>
           </div>
 
           <div className="flex shrink-0">

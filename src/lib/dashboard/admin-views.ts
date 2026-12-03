@@ -8,6 +8,7 @@ export const VIEWS = [
   "cats",
   "media",
   "home",
+  "hero",
   "policy",
   "settings",
   "history",
@@ -22,6 +23,7 @@ export const VIEW_HREF: Record<View, string> = {
   cats: "/dashboard/categories",
   media: "/dashboard/media",
   home: "/dashboard/homepage",
+  hero: "/dashboard/hero",
   policy: "/dashboard/policy",
   settings: "/dashboard/settings",
   history: "/dashboard/history",
@@ -35,6 +37,7 @@ export const VIEW_LABEL: Record<View, string> = {
   cats: "Categories",
   media: "Media",
   home: "Homepage",
+  hero: "Hero banner",
   policy: "Policy",
   settings: "Site settings",
   history: "History",
@@ -113,7 +116,12 @@ export function pageTitle(
     case "home":
       return [
         "Homepage",
-        `${totals.slides} hero slides and ${totals.liveBlocks} of ${totals.blocks} sections showing`,
+        `${totals.liveBlocks} of ${totals.blocks} sections showing, and where the hero banner sits among them`,
+      ]
+    case "hero":
+      return [
+        "Hero banner",
+        `${totals.slides} slides rotating on the homepage — placed among the sections on Homepage`,
       ]
     case "policy":
       return ["Policy", "Privacy, cookies and terms of use on the /policy page"]

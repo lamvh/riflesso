@@ -11,6 +11,7 @@ import {
   OverviewIcon,
   PersonIcon,
   PulseIcon,
+  SlidesIcon,
   StackIcon,
   TagIcon,
 } from "./ui/icons";
@@ -21,7 +22,7 @@ import {
 export const GROUPS: { label?: string; views: View[] }[] = [
   { views: ["overview"] },
   { label: "Library", views: ["artists", "albums", "cats", "media"] },
-  { label: "Site", views: ["home", "policy", "settings"] },
+  { label: "Site", views: ["home", "hero", "policy", "settings"] },
   { label: "System", views: ["history", "status"] },
 ];
 
@@ -32,6 +33,7 @@ export const VIEW_ICON: Record<View, (props: { size?: number }) => ReactNode> = 
   cats: TagIcon,
   media: StackIcon,
   home: HomeIcon,
+  hero: SlidesIcon,
   policy: DocumentIcon,
   settings: GearIcon,
   history: ClockIcon,

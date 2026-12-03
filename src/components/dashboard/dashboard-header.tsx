@@ -25,6 +25,7 @@ const EYEBROW: Record<View, string> = {
   cats: "Library",
   media: "Library",
   home: "Site",
+  hero: "Site",
   policy: "Site",
   settings: "Site",
   history: "System",
@@ -41,10 +42,11 @@ function addActionFor(view: View): [string, AdminAction] | null {
       return ["New artist", { type: "artist/open", index: -1 }];
     case "cats":
       return ["Add category", { type: "cat/add" }];
-    case "home":
+    case "hero":
       return ["Add slide", { type: "slide/add" }];
     case "settings":
       return ["Add contact card", { type: "contact/add" }];
+    case "home": /* sections are added from the Page sections panel, by layout */
     case "media":
     case "policy":
     case "status":

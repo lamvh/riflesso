@@ -72,6 +72,10 @@
 /* `admin-dark:` — styles for the dashboard's dark theme only. */
 @custom-variant admin-dark (&:where([data-admin-theme="dark"] *));
 
+/* `sidebar-collapsed:` — the dashboard sidebar folded to its icons (desktop);
+   see admin-sidebar-state.ts. Pair it with `lg:`. */
+@custom-variant sidebar-collapsed (&:where([data-admin-sidebar="collapsed"] *));
+
 @layer base {
   body {
     margin: 0;
@@ -105,6 +109,15 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+}
+
+/* The dashboard sidebar's width on desktop: the sidebar, the page beside it
+   and the floating bars all read it, so collapsing moves them together. */
+:root {
+  --admin-sidebar-w: 232px;
+}
+:root[data-admin-sidebar="collapsed"] {
+  --admin-sidebar-w: 64px;
 }
 
 /* Toasts sit above the bulk-selection bar while it is showing. Unlayered, so

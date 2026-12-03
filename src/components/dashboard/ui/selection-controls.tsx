@@ -61,7 +61,7 @@ export function BulkBar({
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 flex justify-center px-[12px] lg:bottom-[20px] lg:pl-[248px]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 flex justify-center px-[12px] lg:bottom-[20px] lg:pl-[calc(var(--admin-sidebar-w)+16px)]">
     <div
       role="toolbar"
       aria-label={`Actions for ${plural(count, noun)}`}
